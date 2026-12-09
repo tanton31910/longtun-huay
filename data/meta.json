@@ -1,0 +1,126 @@
+{
+ "data_version": "d1e79a79c6419f46",
+ "built_at": "2026-12-09T04:45:39+00:00",
+ "updated_at": "2026-12-01T10:36:59+00:00",
+ "last_draw": "2026-12-01",
+ "n_draws": 400,
+ "crosscheck": {
+  "n_draws": 400,
+  "n_found": 400,
+  "n_main_match": 400,
+  "n_all_prizes_match": 348,
+  "n_partly_compared": 1,
+  "lower_mismatch_fields": 59,
+  "draws_with_lower_mismatch": 51,
+  "n_internal_errors": 0,
+  "missing_in_archive": [],
+  "not_checked": 0,
+  "archive_files": {
+   "2020-04-01": "2020-05-16",
+   "2026-01-17": "2026-01-16"
+  },
+  "defect_dates": [
+   "2026-01-17"
+  ],
+  "main_mismatches": [],
+  "checked_at": "2026-12-07T10:54:20+00:00",
+  "duplicates": [
+   {
+    "date": "2010-05-02",
+    "issue": "same number drawn twice in one draw (each counted as its own draw)",
+    "numbers": [
+     "320172"
+    ],
+    "severity": "note"
+   },
+   {
+    "date": "2016-11-01",
+    "issue": "same number drawn twice in one draw (each counted as its own draw)",
+    "numbers": [
+     "547697"
+    ],
+    "severity": "note"
+   },
+   {
+    "date": "2019-08-01",
+    "issue": "same number drawn twice in one draw (each counted as its own draw)",
+    "numbers": [
+     "354809"
+    ],
+    "severity": "note"
+   }
+  ],
+  "breakdown": {
+   "numbers": 69,
+   "one_digit": 36,
+   "adjacent_swap": 14,
+   "several_digits": 14,
+   "archive_repeat": 5,
+   "glo_repeat": 0,
+   "unpaired": 0,
+   "pct_of_all": 0.104
+  },
+  "sheets": {
+   "draws_in_app": 400,
+   "draws_checked": 400,
+   "draws_readable": 400,
+   "draws_tiers_match": 400,
+   "draws_small_prizes_match": 400,
+   "prize_slots_checked": 67200,
+   "prize_slots_matched": 67200,
+   "draws_all_prize_numbers_on_sheet": 400,
+   "prize_numbers_checked": 67197,
+   "prize_numbers_not_on_sheet": 0,
+   "archive_disagreements": 59,
+   "glo_matches_sheet": 59,
+   "archive_matches_sheet": 0,
+   "unclear": 0,
+   "unreadable": 0,
+   "checked_at": "2026-12-07T10:54:20+00:00",
+   "last_date": "2026-12-01",
+   "draws_all_match": 400,
+   "tier_mismatches": [],
+   "not_on_sheet": [],
+   "unreadable_dates": [],
+   "unparsed_dates": [],
+   "small_mismatch_dates": [],
+   "small_unparsed_dates": []
+  }
+ },
+ "period_notes": {
+  "2020-04-01": "งวดประจำวันที่ 1 เม.ย. 2563 ออกรางวัลจริงวันที่ 16 พ.ค. 2563 เพราะเลื่อนช่วงโควิด-19"
+ },
+ "references": [
+  "สำนักงานสลากกินแบ่งรัฐบาล. (2569). ผลการออกรางวัลสลากกินแบ่งรัฐบาล งวด 1 มีนาคม 2553 ถึงงวดล่าสุด [ชุดข้อมูล]. สืบค้นเมื่อ 1 ธันวาคม 2569 จาก https://www.glo.or.th/api/lottery/getLotteryResultByPage",
+  "สำนักงานสลากกินแบ่งรัฐบาล. (2566, 31 กรกฎาคม). ขั้นตอนการออกรางวัล. https://www.glo.or.th/mission/awarding/steps",
+  "สำนักงานสลากกินแบ่งรัฐบาล. (ม.ป.ป.-ค). อุปกรณ์และวิธีการออกรางวัล. สืบค้นเมื่อ 30 พฤศจิกายน 2569 จาก https://www.glo.or.th/mission/awarding/equipment-implement",
+  "สำนักงานสลากกินแบ่งรัฐบาล. (ม.ป.ป.-ก). รายงานประจำปี 2568. https://www.glo.or.th/files/about/annual-report/annual-report/Annual-Report-2568.pdf",
+  "สำนักงานสลากกินแบ่งรัฐบาล. (ม.ป.ป.-ข). สลากกินแบ่งรัฐบาลหกหลัก (Lottery 6: L6) แบบดิจิทัล. สืบค้นเมื่อ 30 พฤศจิกายน 2569 จาก https://www.glo.or.th/about/digital-lottery",
+  "กรมสรรพากร. (2568, 9 กันยายน). บัญชีอัตราอากรแสตมป์. https://www.rd.go.th/6162.html",
+  "กรมสรรพากร. (2569, 17 พฤศจิกายน). มาตรา 38-64 [ประมวลรัษฎากร]. https://www.rd.go.th/5937.html",
+  "ธนาคารออมสิน. (2569ก, 27 พฤศจิกายน). ตารางการเปิดเผยข้อมูลผลิตภัณฑ์ (Sales Sheet) สลากออมสินพิเศษ 1 ปี งวดที่ 640. https://www.gsb.or.th/media/2024/04/ตารางการเปิดเผยข้อมูลผลิตภัณฑ์สลากออมสินพิเศษ-1-ปี-งวดที่-640-1.pdf",
+  "ธนาคารออมสิน. (2569ข, 27 พฤศจิกายน). ตารางการเปิดเผยข้อมูลผลิตภัณฑ์ (Sales Sheet) สลากออมสินพิเศษ 2 ปี งวดที่ 279. https://www.gsb.or.th/media/2020/08/ตารางการเปิดเผยข้อมูลผลิตภัณฑ์สลากออมสินพิเศษ-2-ปี-งวดที่-279-1.pdf",
+  "ไทยพีบีเอส. (2568, 19 สิงหาคม). รู้จัก 'ประกันสังคม ม.40' และ 'กอช.' ฉบับฟรีแลนซ์ Gen Z. Thai PBS NOW. https://www.thaipbs.or.th/now/content/3033",
+  "อินโฟเควสท์. (2568, 17 มีนาคม). กอช. เปิดช่องทางผ่าน Shopee ช่วยให้การออมเงินเข้าถึงง่ายในยุคดิจิทัล. https://www.infoquest.co.th/2025/478514",
+  "Agresti, A., & Kateri, M. (2021). Foundations of statistics for data scientists: With R and Python. Chapman and Hall/CRC. https://doi.org/10.1201/9781003159834",
+  "Efron, B., & Hastie, T. (2021). Large-scale hypothesis testing and FDRs. In Computer age statistical inference: Algorithms, evidence, and data science (Student ed., pp. 281–307). Cambridge University Press. https://doi.org/10.1017/9781108914062.020",
+  "Voinov, V., & Nikulin, M. (2025). Chi-squared goodness-of-fit tests: Drawbacks and improvements. In M. Lovric (Ed.), International encyclopedia of statistical science (pp. 468–472). Springer. https://doi.org/10.1007/978-3-662-69359-9_111",
+  "Howell, D. C. (2025). Chi-square test: Analysis of contingency tables. In M. Lovric (Ed.), International encyclopedia of statistical science (pp. 463–466). Springer. https://doi.org/10.1007/978-3-662-69359-9_109",
+  "Ungar, K. (2025). Investigating randomness and fairness in the Romanian 6/49 lottery. Revista Economica, 77(1). https://doi.org/10.56043/reveco-2025-0002",
+  "Ritzwoller, D. M., & Romano, J. P. (2022). Uncertainty in the hot hand fallacy: Detecting streaky alternatives to random Bernoulli sequences. The Review of Economic Studies, 89(2), 976–1007. https://doi.org/10.1093/restud/rdab020",
+  "Sarafoglou, A., Haaf, J. M., Ly, A., Gronau, Q. F., Wagenmakers, E.-J., & Marsman, M. (2023). Evaluating multinomial order restrictions with bridge sampling. Psychological Methods, 28(2), 322–338. https://doi.org/10.1037/met0000411",
+  "Siepe, B. S., Bartoš, F., Morris, T. P., Boulesteix, A.-L., Heck, D. W., & Pawel, S. (2024). Simulation studies for methodological research in psychology: A standardized template for planning, preregistration, and reporting. Psychological Methods. Advance online publication. https://doi.org/10.1037/met0000695",
+  "Miller, J. B., & Sanjurjo, A. (2024). A cold shower for the hot hand fallacy: Robust evidence from controlled settings. The Review of Economics and Statistics, 106(6), 1607–1619. https://doi.org/10.1162/rest_a_01280",
+  "Polin, B. A., & Benisaac, E. (2023). A longitudinal analysis of the hot hand and gambler's fallacy biases. Judgment and Decision Making, 18, Article e23. https://doi.org/10.1017/jdm.2023.23",
+  "Dillon, B., & Lybbert, T. J. (2024). The gambler's fallacy prevails in lottery play. Journal of Risk and Uncertainty, 69(1), 33–56. https://doi.org/10.1007/s11166-024-09434-6",
+  "Cole, S., Iverson, B., & Tufano, P. (2022). Can gambling increase savings? Empirical evidence on prize-linked savings accounts. Management Science, 68(5), 3282–3308. https://doi.org/10.1287/mnsc.2021.4047",
+  "Jindapon, P., Sujarittanonta, P., & Viriyavipart, A. (2022). Prize-linked savings games: Theory and experiment. Games and Economic Behavior, 133, 202–229. https://doi.org/10.1016/j.geb.2022.02.005",
+  "Amonhaemanon, D. (2022). Financial literacy and financial risk tolerance of lottery gamblers in Thailand. International Journal of Business and Society, 23(2), 633–648. https://doi.org/10.33736/ijbs.4830.2022",
+  "งานรากฐาน (ก่อนปี 2564): พระราชบัญญัติสำนักงานสลากกินแบ่งรัฐบาล (ฉบับที่ 2) พ.ศ. 2562. (2562, 22 พฤษภาคม). ราชกิจจานุเบกษา เล่ม 136 ตอนที่ 67 ก หน้า 96",
+  "งานรากฐาน (ก่อนปี 2564): Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science, 50(302), 157–175. https://doi.org/10.1080/14786440009463897",
+  "งานรากฐาน (ก่อนปี 2564): Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65–70. https://www.jstor.org/stable/4615733",
+  "งานรากฐาน (ก่อนปี 2564): Wald, A., & Wolfowitz, J. (1940). On a test whether two samples are from the same population. The Annals of Mathematical Statistics, 11(2), 147–162. https://doi.org/10.1214/aoms/1177731909",
+  "งานรากฐาน (ก่อนปี 2564): Clotfelter, C. T., & Cook, P. J. (1993). Notes: The \"gambler's fallacy\" in lottery play. Management Science, 39(12), 1521–1525. https://doi.org/10.1287/mnsc.39.12.1521"
+ ],
+ "has_investments": true
+}
