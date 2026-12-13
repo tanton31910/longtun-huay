@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ลงทุนหวย</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -346,13 +350,74 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 .how p{max-width:64em}
 .tk .tkband{position:absolute;left:0;right:0;top:0;height:9px;background:var(--tkc,#7fb7a4);opacity:.85}
 .tk small{margin-top:3px}
+
+/* v9 home (design B chosen 9 Dec 2569): pick a monthly lottery budget, see 10 years of it against other ways to keep the money.
+   One message on the first phone screen: every other way ends with more money than the lottery. Red is only the lottery. */
+.lastchip.fresh small{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.lastchip.fresh b{font-family:var(--font);font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink2)}
+.bud{padding-block:clamp(22px,4vw,52px) clamp(18px,3vw,36px)}
+.budgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,4vw,60px);align-items:start}
+.bud h1{font-size:clamp(30px,4.2vw,48px);font-weight:700;line-height:1.42;margin:0 0 14px;max-width:none}
+#hK.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;max-width:520px}
+#hK.chips button{border-radius:16px;min-height:58px;padding:6px 6px;display:grid;justify-items:center;align-content:center;gap:0;font-weight:500;transition:background-color .2s ease,border-color .2s ease}
+#hK.chips button b{font-size:22px;font-weight:600;line-height:1.25}
+#hK.chips button small{font-size:12.5px;line-height:1.3;color:var(--ink2);white-space:nowrap}
+#hK.chips button[aria-pressed=true] small{color:var(--goldink);opacity:.8}
+.pricerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;color:var(--ink2);font-size:15px}
+.seg.mini{margin:0;gap:4px}
+.seg.mini button{min-height:44px;padding:4px 12px;font-size:15px;font-weight:500}
+.sum{font-size:clamp(24px,2.7vw,32px);font-weight:700;line-height:1.45;margin:0 0 12px}
+.sum b{font-weight:700}
+.sum .lose,.hbars .r-lotto .val,.hbars .r-lotto .lab{color:var(--lose)}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .sum .lose,:root:not([data-theme=light]) .hbars .r-lotto .val,:root:not([data-theme=light]) .hbars .r-lotto .lab{color:#ff7a7f}}
+:root[data-theme=dark] .sum .lose,:root[data-theme=dark] .hbars .r-lotto .val,:root[data-theme=dark] .hbars .r-lotto .lab{color:#ff7a7f}
+.hverdict{display:inline-block;margin:0;background:color-mix(in srgb,var(--lose) 11%,var(--panel));color:color-mix(in srgb,var(--lose) 82%,var(--ink));border-radius:14px;padding:10px 16px;font-size:17px;font-weight:600}
+.hverdict:empty{display:none}
+.hbars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:12px 12px;align-items:center;margin-top:6px}
+.hbars>div{display:contents}
+.hbars .lab{font-size:16px;line-height:1.35}
+.hbars .trk{position:relative;height:30px}
+.hbars .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 7px 7px 0;background:var(--keep);transform-origin:0 50%;transition:width .55s cubic-bezier(.16,1,.3,1)}
+.hbars .r-cash .fill{background:color-mix(in srgb,var(--ink2) 45%,var(--panel2))}
+.hbars .r-lotto .fill{background:var(--lose)}
+.hbars .r-lotto .lab{font-weight:600}
+.hbars .paid{position:absolute;top:-5px;bottom:-5px;left:0;width:2px;margin-left:-1px;background:var(--ink)}
+.hbars .hcap .trk{height:20px}
+.hbars .paidlab{position:absolute;bottom:2px;font-size:13px;line-height:1.3;color:var(--ink2);white-space:nowrap}
+.hbars .val{font-family:var(--disp);font-size:20px;font-weight:600;text-align:right;white-space:nowrap}
+.hbars.go .fill{animation:hgrow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
+@keyframes hgrow{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
+.hlegend{font-size:14px;color:var(--ink2);margin:14px 0 0;line-height:1.55}
+.hrisk{font-size:14px;color:var(--ink);margin:8px 0 0;line-height:1.55}
+.hrisk a{color:inherit;text-underline-offset:3px;white-space:nowrap}
+.hlegend .pl{display:inline-block;width:2px;height:15px;background:var(--ink);vertical-align:-2px;margin-right:6px}
+.hact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:clamp(18px,2.6vw,28px);max-width:560px}
+.hact .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:72px;padding:10px 16px 12px;text-align:left;text-decoration:none;font-family:var(--disp);font-size:clamp(20px,5.4vw,24px);line-height:1.15;border-radius:14px}
+.hact .pick small{font-family:var(--font);font-size:13px;font-weight:500;opacity:.8;line-height:1.3}
+.hact .pick>span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.spinbtn{background:var(--ink);color:var(--bg)}
+.spinbtn .reels{display:inline-flex;gap:3px}
+.spinbtn .reels i{display:block;width:.86em;height:1.15em;overflow:hidden;border-radius:4px;background:var(--gold);color:var(--goldink);font-style:normal;font-size:.8em;text-align:center}
+.spinbtn .reels b{display:block;line-height:1.15em;font-weight:700;animation:reel 4.2s cubic-bezier(.3,.9,.3,1) infinite}
+.spinbtn .reels i:nth-child(2) b{animation-delay:.12s}
+.spinbtn .reels i:nth-child(3) b{animation-delay:.24s}
+@keyframes reel{0%,62%{transform:translateY(0)}90%,100%{transform:translateY(-10.35em)}}
+.spinbtn:hover .reels b{animation-duration:1.4s}
+.hact .pick[hidden]{display:none}
+.lastres{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink2);font-size:15px}
+.lastres b{color:var(--ink);font-size:20px;font-weight:700;letter-spacing:.06em;margin-left:4px}
+.bud .how{margin-top:10px}
+#homeMore[hidden]{display:none}
+@media(max-width:860px){.budgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bud h1{font-size:30px;margin-bottom:12px}#hK.chips{gap:6px}#hK.chips button{min-height:54px;padding:5px 2px}#hK.chips button b{font-size:20px}#hK.chips button small{font-size:12px}.sum{font-size:23px}.hverdict{font-size:16px;padding:9px 14px}.hbars{gap:9px 10px}.hbars .lab{font-size:15px}.hbars .trk{height:26px}.hbars .val{font-size:18px}.lastres b{font-size:18px}.lastchip.fresh small{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.hbars.go .fill{animation:none}.hbars .fill{transition:none}}
 </style>
 
 <div class="loaderr" id="loadErr" hidden><div class="wrap"><span id="loadErrText">โหลดข้อมูลบางส่วนไม่สำเร็จ</span><button type="button" class="btn ghost" id="loadRetry">โหลดใหม่</button></div></div>
 <header class="topbar">
   <div class="wrap hbarin">
     <a class="logo" href="#home"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--keep)"/><g transform="rotate(-10 17 17)"><path d="M6 11h21v4a2 2 0 0 0 0 4v4H6v-4a2 2 0 0 0 0-4z" fill="var(--paper)"/><path d="M10.5 15.6h9.5M10.5 18.6h6" stroke="var(--keep)" stroke-width="1.7" stroke-linecap="round"/></g><circle cx="25.2" cy="24.4" r="4.8" fill="var(--gold)" stroke="var(--keep)" stroke-width="1.6"/></svg><span class="lw"><b>ลงทุนหวย</b><span>คุ้มไหม? ดูจากผลจริงทุกงวด</span></span></a>
-    <a class="lastchip" href="#results" aria-label="ผลรางวัลที่ 1 งวดล่าสุด ดูผลทุกรางวัล"><small>รางวัลที่ 1 งวด <span id="latestDate">1 ธ.ค. 2569</span></small><b class="num" id="latestFirst">272375</b></a>
+    <a class="lastchip fresh" href="#results"><small><i class="dot" id="hDot"></i>ผลจริงถึงงวด <span id="latestDate">1 ธ.ค. 2569</span></small><b>อัปเดตเองทุกงวด</b></a>
   </div>
 </header>
 
@@ -371,42 +436,34 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 </nav>
 
 <main>
-<!-- HOME: one message per band, details live in the other sections -->
+<!-- HOME: the first screen answers one question (a monthly lottery budget against other ways to keep it); the rest opens on request -->
 <section class="tab home" id="tab-home" data-tab="home">
-  <div class="band hero">
-    <div class="wrap">
-      <h1 id="hHead">ซื้อหวยงวดละ <span class="nowrap">80 บาท</span> <span class="nowrap">ทุกงวด 10 ปี</span><br>คนทั่วไปได้เงินคืนไม่ถึงครึ่ง</h1>
-      <p class="hdef">คนทั่วไปในที่นี้ คือคนที่โชคกลาง ๆ ครึ่งหนึ่งได้คืนน้อยกว่านี้ อีกครึ่งได้มากกว่า</p>
-      <div class="hgrid">
-        <div class="money" id="hMoney" role="img" aria-label="จ่ายไป 19,200 บาท ซื้อหวยแล้วคนทั่วไปได้คืน 7,960 บาท หายไป 11,240 บาท">
-          <div class="mrow keep">
-            <div class="mlab"><span>จ่ายไปทั้งหมด ถ้าเก็บไว้เองก็มีเท่านี้</span><b class="num" id="hPaid">19,200 บาท</b></div>
-            <div class="bricks" id="hKeep"></div>
-          </div>
-          <div class="mrow lose">
-            <div class="mlab"><span>ซื้อหวย คนทั่วไปได้เงินรางวัลคืน</span><b class="num" id="hBack">7,960 บาท</b></div>
-            <div class="bricks" id="hLose"></div>
-          </div>
-          <p class="unit" id="hUnit">หนึ่งก้อนคือค่าหวย 1 ปี (1,920 บาท) ช่องเส้นประคือ<span class="nowrap">เงินที่หายไป</span></p>
-        </div>
-        <div class="pick">
-          <div class="fan" id="hFan" aria-hidden="true"></div>
-          <p class="q" id="hKq">ซื้องวดละกี่ใบ (เลขไม่ซ้ำกัน)</p>
-          <div class="seg" id="hK" role="group" aria-labelledby="hKq">
-            <button type="button" data-k="1" aria-pressed="true">1 ใบ</button><button type="button" data-k="2" aria-pressed="false">2 ใบ</button><button type="button" data-k="5" aria-pressed="false">5 ใบ</button><button type="button" data-k="10" aria-pressed="false">10 ใบ</button>
-          </div>
-          <p class="q" id="hPq">จ่ายใบละ</p>
-          <div class="seg" id="hP" role="group" aria-labelledby="hPq">
-            <button type="button" data-p="80" aria-pressed="true">80 บาท</button><button type="button" data-p="100" aria-pressed="false">100 บาท</button>
-          </div>
-          <p class="per" id="hPer">งวดละ 80 บาท · เดือนละ 160 บาท · 10 ปีรวม 19,200 บาท</p>
-          <p class="gap" id="hGap">เงินหายไป <b>11,240 บาท</b></p>
-        </div>
+  <div class="band hero bud">
+    <div class="wrap budgrid">
+      <div class="bud-l">
+        <h1 id="hQ">ซื้อหวยเดือนละ<span class="nowrap">กี่บาท</span></h1>
+        <div class="seg chips" id="hK" role="group" aria-label="งบซื้อหวยต่อเดือน"><button type="button" data-k="1" aria-pressed="true"><b class="num">160</b><small>งวดละ 1 ใบ</small></button><button type="button" data-k="2" aria-pressed="false"><b class="num">320</b><small>งวดละ 2 ใบ</small></button><button type="button" data-k="5" aria-pressed="false"><b class="num">800</b><small>งวดละ 5 ใบ</small></button><button type="button" data-k="10" aria-pressed="false"><b class="num">1,600</b><small>งวดละ 10 ใบ</small></button></div>
+        <div class="pricerow"><span id="hPq">ซื้อใบละ</span><div class="seg mini" id="hP" role="group" aria-labelledby="hPq"><button type="button" data-p="80" aria-pressed="true">80 บาท</button><button type="button" data-p="100" aria-pressed="false">100 บาท</button></div></div>
+        <p class="sum" id="hSum"><span class="nowrap">10 ปี จ่าย <b class="num" id="hPaid">19,200</b> บาท</span><br><span class="nowrap">ครึ่งหนึ่งถูกรางวัลรวม</span> <span class="nowrap">ไม่เกิน <b class="num lose" id="hBack">7,960</b> บาท</span></p>
+        <p class="hverdict" id="hVerdict" aria-live="polite">ซื้อแบบนี้ 10 ปี 100 คน ขาดทุน 93 คน</p>
       </div>
-      <details class="how"><summary>ตัวเลขนี้มาจากไหน</summary><p id="hSrc">ตัวเลขนี้คือเงินที่คนตรงกลางได้คืน อย่างน้อยครึ่งหนึ่งของคนที่ซื้อแบบนี้ได้คืนไม่เกินนี้ และหลายคนได้เท่านี้พอดี เพราะเงินรางวัลเพิ่มทีละขั้น ขั้นละ 1,990 บาท ตัวเลขมาจากการจำลองคน 100,000 คน ซื้อเลขสุ่มไม่ซ้ำกันแล้วตรวจกับผลรางวัลจริง 240 งวดล่าสุด (1 พ.ย. 2559 ถึง 1 ธ.ค. 2569) เงินรางวัลหักอากรแสตมป์ 0.5% แล้ว ถ้าซื้อเลขเดียวกันทั้งชุด คนตรงกลางจะได้คืนน้อยกว่านี้ และโอกาสไม่ได้คืนเลยสูงกว่านี้</p></details>
+      <div class="bud-r">
+        <div class="hbars" id="alts" role="img" aria-label="จ่ายไป 19,200 บาท ซื้อหวยแล้วคนโชคกลาง ๆ ถูกรางวัลรวม 7,960 บาท"><p class="muted">กำลังโหลดราคาย้อนหลัง</p></div>
+        <p class="hlegend" id="hLegend"><i class="pl" aria-hidden="true"></i>เส้นตั้งคือเงินที่จ่ายไป 19,200 บาท (งวดละ 80 บาท 240 งวด 1 พ.ย. 2559 ถึง 1 ธ.ค. 2569) <span class="nowrap">ราคาจริงย้อนหลัง</span> <span class="nowrap">ยังไม่หักค่าธรรมเนียมและภาษี</span></p>
+        <p class="hrisk" id="hRisk" hidden></p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="hact">
+        <button type="button" class="btn gold pick" id="moreBtn" aria-expanded="false" aria-controls="homeMore"><small>อยากรู้ว่าคุ้มไหม</small><span>ดูทั้งหมด</span></button>
+        <a class="btn spinbtn pick" id="spinBtn" href="#spin"><small>อยากได้เลขไปซื้อ</small><span>หมุนเลข <span class="reels" aria-hidden="true"><i><b>7<br>3<br>9<br>0<br>5<br>1<br>8<br>2<br>6<br>4<br>7</b></i><i><b>2<br>8<br>4<br>6<br>1<br>9<br>3<br>7<br>0<br>5<br>2</b></i><i><b>5<br>0<br>6<br>3<br>8<br>2<br>7<br>4<br>9<br>1<br>5</b></i></span></span></a>
+      </div>
+      <a class="lastres" href="#results"><span>ผลงวด <span id="lrDate">1 ธ.ค. 2569</span></span><span>รางวัลที่ 1 <b class="num" id="latestFirst">272375</b></span><span>เลขท้าย 2 ตัว <b class="num" id="latestL2">83</b></span></a>
+      <details class="how"><summary>ตัวเลขนี้มาจากไหน</summary><p id="hSrc">แท่งซื้อหวยคือเงินที่คนโชคกลาง ๆ ได้คืน ครึ่งหนึ่งของคนที่ซื้อแบบนี้ได้คืนไม่เกินนี้ และหลายคนได้เท่านี้พอดี เพราะเงินรางวัลเพิ่มทีละขั้น ขั้นละ 1,990 บาท ตัวเลขมาจากการจำลองคน 100,000 คน ซื้อหวยทุกงวด เลขสุ่มใหม่ทุกงวด ทุกใบสุ่มแยกกัน แล้วตรวจกับผลรางวัลจริง 240 งวดล่าสุด (1 พ.ย. 2559 ถึง 1 ธ.ค. 2569) เงินรางวัลหักอากรแสตมป์ 0.5% แล้ว ทางอื่นใส่เงินเท่าค่าหวยทุกวันออกรางวัลด้วยราคาและดอกเบี้ยจริงย้อนหลัง</p><p id="aNote">ทองและหุ้นขึ้นลงได้ ผลในอดีตไม่ได้รับประกันอนาคต หุ้นอเมริกาและทองยังไม่หักค่าธรรมเนียมและส่วนต่างราคาซื้อขาย ซื้อจริงจะได้น้อยกว่าตัวเลขนี้ เงินหลักร้อยซื้อทองแท่งหรือเปิดฝากประจำทันทีไม่ได้ ต้องเก็บรวมก่อน หรือใช้บริการที่รับเงินก้อนเล็ก</p></details>
     </div>
   </div>
 
+  <div id="homeMore" hidden>
   <div class="band pband">
     <div class="wrap pgrid">
       <h2 id="pHead" class="p-t">100 คนที่<span class="nowrap">ซื้อแบบนี้</span> <span class="nowrap">10 ปี ขาดทุน 93 คน</span></h2>
@@ -416,7 +473,7 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
         <div class="seg" id="pN" role="group" aria-label="ซื้อนานเท่าไร">
           <button type="button" data-n="24" aria-pressed="false">1 ปี</button><button type="button" data-n="120" aria-pressed="false">5 ปี</button><button type="button" data-n="240" aria-pressed="true">10 ปี</button>
         </div>
-        <p class="why">ลองกด 1 ปี กับ 10 ปี ยิ่งซื้อนาน คนที่ได้กำไรยิ่งเหลือน้อย หวยจ่ายเงินรางวัลคืนเฉลี่ย 60 บาทจากทุก 100 บาทที่ขายได้ แต่เงินก้อนใหญ่ตกกับคนไม่กี่คน คนตรงกลางจึงได้คืนน้อยกว่านั้นมาก</p>
+        <p class="why">ลองกด 1 ปี กับ 10 ปี ยิ่งซื้อนาน คนที่ได้กำไรยิ่งเหลือน้อย หวยจ่ายเงินรางวัลคืนเฉลี่ย 60 บาทจากทุก 100 บาทที่ขายได้ (คิดที่ราคาหน้าสลาก 80 บาท) แต่เงินก้อนใหญ่ตกกับคนไม่กี่คน คนตรงกลางจึงได้คืนน้อยกว่านั้นมาก</p>
       </div>
     </div>
   </div>
@@ -443,12 +500,9 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 
   <div class="band aband">
     <div class="wrap">
-      <h2 id="aHead">10 ปีที่ผ่านมา เอา<span class="nowrap">เงินเท่าค่าหวย</span><span class="nowrap">ไปทางอื่น</span> ทุกทางเหลือเงินมากกว่าซื้อหวย</h2>
-      <p class="lead" id="aLead">ใส่เงินเท่าค่าหวยทุกวันออกรางวัล ด้วยราคาและดอกเบี้ยจริง<span class="nowrap">ย้อนหลัง</span></p>
-      <div class="alts" id="alts"><p class="muted">กำลังโหลดราคาย้อนหลัง</p></div>
+      <h2 id="aHead">ถ้าเริ่มซื้อหรือเริ่มเก็บคนละปี ผลจะต่างไหม</h2>
       <p class="risk" id="aRisk" hidden></p>
-      <p class="note" id="aNote">ทองและหุ้นขึ้นลงได้ ผลในอดีตไม่ได้รับประกันอนาคต หุ้นอเมริกาและทองยังไม่หักค่าธรรมเนียมและส่วนต่างราคาซื้อขาย ซื้อจริงจะได้น้อยกว่าตัวเลขนี้ เงินหลักร้อยซื้อทองแท่งหรือเปิดฝากประจำทันทีไม่ได้ ต้องเก็บรวมก่อน หรือใช้บริการที่รับเงินก้อนเล็ก</p>
-      <details id="aRange"><summary>ถ้าเริ่มคนละปี ผลจะต่างไหม</summary><div id="aRangeBody" class="small"></div></details>
+      <details id="aRange"><summary>ดูรอบที่แย่ที่สุดของแต่ละทาง</summary><div id="aRangeBody" class="small"></div></details>
     </div>
   </div>
 
@@ -484,7 +538,7 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
       <div class="opts">
         <article class="opt"><h3>ชอบลุ้น อยากได้เงินต้นคืน</h3><p class="what">สลากออมสิน</p><p>หน่วยละ 100 บาท ลุ้นรางวัลทุกเดือน 12 ครั้ง ครบปีได้เงินต้นคืนพร้อมดอกเบี้ยเล็กน้อย <span class="nowrap">ถอนก่อน 6 เดือน</span>ได้คืน<span class="nowrap">หน่วยละ 98 บาท</span> และต้องมีบัญชีเงินฝากเผื่อเรียกของออมสินไว้รับเงิน ตัวอย่างคือสลากออมสินพิเศษ 1 ปี งวดที่ 640 ที่เปิดรับฝาก 27 พ.ย. 2569</p></article>
         <article class="opt"><h3>ทำงานอิสระ ไม่มีบำนาญ</h3><p class="what">กอช. (กองทุนการออม<span class="nowrap">แห่งชาติ</span>)</p><p>สำหรับคนอายุ 15 ถึง 60 ปีที่ไม่มี<span class="nowrap">บำเหน็จบำนาญ</span>หรือกองทุนสำรองเลี้ยงชีพ และไม่ได้อยู่ประกันสังคมมาตรา 33 หรือ 39 (<span class="nowrap">ผู้ประกันตน</span>มาตรา 40 ทางเลือก 1 สมัครได้) ออมเริ่ม 50 บาท รัฐสมทบเพิ่ม 50 ถึง 100% ของเงินที่ออมตามช่วงอายุ สูงสุด<span class="nowrap">ปีละ 1,800 บาท</span> (ข่าวปี 2568 อัตราล่าสุดดูในแอปของ กอช.)</p></article>
-        <article class="opt"><h3>อยากให้เงินโตระยะยาว</h3><p class="what">กองทุนรวมดัชนีหุ้น</p><p>กองทุนที่ซื้อหุ้นบริษัทใหญ่หลายสิบถึงหลายร้อยตัวพร้อมกันตามดัชนี ตั้งหักเงินทุกเดือน<span class="nowrap">เท่าค่าหวย</span> ระยะสั้นราคาขึ้นลงได้ ต้องถือหลายปี ดูแถวหุ้นอเมริกาและหุ้นไทยในกราฟ<span class="nowrap">ข้างบน</span> กับช่วงที่แย่ที่สุดใต้กราฟประกอบ</p></article>
+        <article class="opt"><h3>อยากให้เงินโตระยะยาว</h3><p class="what">กองทุนรวมดัชนีหุ้น</p><p>กองทุนที่ซื้อหุ้นบริษัทใหญ่หลายสิบถึงหลายร้อยตัวพร้อมกันตามดัชนี ตั้งหักเงินทุกเดือน<span class="nowrap">เท่าค่าหวย</span> ระยะสั้นราคาขึ้นลงได้ ต้องถือหลายปี ดูแถวหุ้นอเมริกาและหุ้นไทยในกราฟ<span class="nowrap">บนสุด</span> กับหัวข้อ ดูรอบที่แย่ที่สุดของแต่ละทาง ประกอบ</p></article>
         <article class="opt"><h3>ยังอยากซื้อหวย</h3><p class="what">ซื้อแบบมีงบ</p><p>ตั้งงบที่เสียได้โดยไม่เดือดร้อน ซื้อราคา <span class="nowrap">80 บาท</span> เช่น สลากดิจิทัลในแอปเป๋าตัง ไม่กู้เงินมาซื้อ หรือซื้อครึ่งเดียว อีกครึ่งเก็บไว้</p></article>
       </div>
     </div>
@@ -503,6 +557,7 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
       </div>
       <p class="stamp2"><span class="dot" id="freshDot"></span><span id="freshText">กำลังโหลดข้อมูล</span> · <a href="#method">วิธีคิดและแหล่งข้อมูล</a></p>
     </div>
+  </div>
   </div>
 </section>
 
@@ -526,7 +581,7 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
   </div>
   <div id="spinOut">
     <div class="facts" id="spinFacts">
-      <div class="fact"><h4>กดหมุนเพื่อเริ่ม</h4><p class="muted small">ระบบจะบอกโอกาสถูก ประวัติของเลขนี้ในงวดจริง และถ้าซื้อเลขนี้ทุกงวดตั้งแต่ปี 2553 จะได้หรือเสียเท่าไร</p></div>
+      <div class="fact"><h4>กดหมุนเพื่อเริ่ม</h4><p class="muted small">ระบบจะบอกโอกาสถูก และเลขนี้เคยออกในงวดจริงกี่ครั้ง</p></div>
     </div>
   </div>
   <div class="grid2" style="margin-top:18px">
@@ -808,10 +863,10 @@ function renderHeader() {
   const L = D.draws[D.draws.length - 1];
   const put = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   put('#latestDate', thd(L.d));
-  put('#latestFirst', L.f);
+  put('#latestFirst', L.f); put('#latestL2', L.l2); put('#lrDate', thd(L.d));
   const upd = D.meta && D.meta.updated_at ? ` · ดึงข้อมูลล่าสุด ${thd(D.meta.updated_at)}` : '';
   put('#freshText', `ข้อมูลจริง ${NF.format(D.draws.length)} งวด ถึงงวด ${thd(L.d)}${upd}`);
-  if (days(nextDrawAfter(L.d), bkkToday()) >= 2) { $('#freshDot').classList.add('stale'); $('#freshText').textContent += ' · ข้อมูลอาจยังไม่อัปเดตงวดล่าสุด'; }
+  if (days(nextDrawAfter(L.d), bkkToday()) >= 2) { $('#freshDot').classList.add('stale'); staleChip(); $('#freshText').textContent += ' · ข้อมูลอาจยังไม่อัปเดตงวดล่าสุด'; }
 }
 
 /* ================= tabs ================= */
@@ -831,7 +886,17 @@ function showTab(name) {
   else Object.keys(charts).forEach(id => charts[id] && charts[id].resize());
   if (prev && prev !== name) window.scrollTo(0, name === 'home' ? (scrollAt.home || 0) : 0); // back on the home lands where the reader left it
 }
-function route() { showTab((location.hash || '#home').slice(1)); }
+function openHomeMore() {
+  const more = $('#moreBtn'), box = $('#homeMore'); if (!box) return;
+  box.hidden = false; if (more) { more.setAttribute('aria-expanded', 'true'); more.hidden = true; }
+}
+function revealHash(id) { // a link or a shared URL that points inside the collapsed part opens it
+  const el = id && document.getElementById(id), box = $('#homeMore');
+  if (!el || !box || !box.contains(el)) return;
+  openHomeMore(); if (el.tagName === 'DETAILS') el.open = true;
+  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+}
+function route() { const h = (location.hash || '#home').slice(1); showTab(h); revealHash(h); }
 
 /* ================= SPIN ================= */
 const MODES = {
@@ -931,10 +996,6 @@ function analyse(res) {
     out.push(factCard(`โอกาสที่ ${num} ออกเป็น${PRIZE_TH[key]}งวดหน้า`, chance, key === 'last2' ? 'ทุกงวดออก 1 ตัวจาก 100 ตัว ทุกเลขโอกาสเท่ากัน' : 'ทุกงวดออก 2 ชุดจาก 1,000 ชุด ทุกเลขโอกาสเท่ากัน'));
     const tail = binomTwoSided(slots, p, times);
     out.push(factCard(`${num} เคยออกเป็น${PRIZE_TH[key]}`, `${times} ครั้ง`, `จาก ${NF.format(slots)} ครั้งที่ออกรางวัลนี้ คาดไว้ราว ${NF1.format(expd)} ครั้ง ${times ? `ล่าสุด ${thd(hits[hits.length - 1].d)}` : ''} ถ้าสุ่มจริง โอกาสที่จำนวนครั้งจะห่างจากค่าคาดหมายเท่านี้หรือมากกว่า (ทั้งมากกว่าและน้อยกว่า) คือ ${pctSmall(tail)}${key === 'last2' && D.stats ? ` แต่ในเลข 100 ตัว ตัวที่ออกบ่อยสุดมักออก ${D.stats.last2_distribution.null_max_quantiles[5]} ถึง ${D.stats.last2_distribution.null_max_quantiles[95]} ครั้งอยู่แล้ว การมีเลขที่ดูออกบ่อยจึงเป็นเรื่องปกติ (ดูห้องสถิติ)` : ''}`));
-    const amt = A[key], span = (key === 'front3' ? D.draws.filter(dr => dr.f3.length) : D.draws).slice(-240), since = span[0].d;
-    const won = hits.filter(h => h.d >= since).reduce((t, h) => t + h.c, 0) * amt, costK = span.length * TICKET;
-    const verb = key === 'front3' ? 'ขึ้นต้นด้วย' : 'ลงท้ายด้วย';
-    out.push(factCard(`ถ้าซื้อสลากที่${verb} ${num} เป็นเลขประจำ งวดละใบ`, `${sbaht(won * NET - costK)} บาท`, `${span.length} งวดล่าสุด ตั้งแต่ ${thd(since)} จ่าย ${baht(costK)} บาท ได้${PRIZE_TH[key]} ${baht(won * NET)} บาท หลังหักอากร`));
   }
   const opp = oppQuick(cost);
   if (opp) out.push(opp);
@@ -1619,14 +1680,6 @@ function storyRow(n, k) {
   const w = st.windows.find(x => x.n === n), r = w && w.by_k[String(k)];
   return r ? { w, r } : null;
 }
-function bundles(amount, unit, upTo) { // whole bundles, one part bundle, then dashed outlines up to upTo baht
-  const n = amount / unit, full = Math.floor(n + 1e-9), frac = n - full, end = upTo / unit, out = [];
-  for (let i = 0; i < full; i++) out.push(['', '']);
-  if (frac > 0.02) out.push(['part', `--f:${Math.round(frac * 100)}%`]);
-  for (let i = out.length; i < end - 1e-9; i++) { const w = Math.min(1, end - i); out.push(['ghost', w < 0.98 ? `width:${Math.round(w * 100)}%` : '']); }
-  const g = out.filter(o => o[0] === 'ghost').length; let gi = 0;
-  return out.map(([c, st], i) => `<i${c ? ` class="${c}"` : ''} style="--i:${i};--j:${c === 'ghost' ? g - 1 - gi++ : 0}${st ? ';' + st : ''}"></i>`).join('');
-}
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 function replay(el, cls = 'go') { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function countTo(el, to, suf = '') { // numbers glide to the new value when a control changes
@@ -1638,31 +1691,14 @@ function countTo(el, to, suf = '') { // numbers glide to the new value when a co
   const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = baht(from + (to - from) * e) + suf; if (k < 1) el.__raf = requestAnimationFrame(step); };
   el.__raf = requestAnimationFrame(step);
 }
-function paintFan() { // the tickets bought each draw, fanned like a hand of cards
-  const box = $('#hFan'); if (!box) return;
-  const k = H.k, spread = k === 1 ? 0 : Math.min(56, 8 * (k - 1)), when = D.draws.length ? `งวด ${thd(nextDrawGuess())}` : 'สลาก';
-  const hue = ['#7fb7a4', '#e3a76f', '#9bb4e0', '#d99bb3', '#b7c06d', '#c9a0dc'][new Date().getUTCMonth() % 6];
-  box.innerHTML = Array.from({ length: k }, () => `<div class="tk" style="--tkc:${hue}"><span class="tkband"></span><small>${when}</small><b>${randDigits(6).join('')}</b><i>${H.p} บาท</i></div>`).join('');
-  const tks = [...box.children];
-  requestAnimationFrame(() => requestAnimationFrame(() => tks.forEach((t, i) => {
-    const r = k === 1 ? 0 : -spread / 2 + i * spread / (k - 1);
-    t.style.setProperty('--r', r.toFixed(1) + 'deg'); t.style.setProperty('--y', (Math.abs(r) * 0.3).toFixed(1) + 'px');
-  })));
-}
 function heroSrc(players, w) { // same text as build_site.py H_SRC
-  return `ตัวเลขนี้คือเงินที่คนตรงกลางได้คืน อย่างน้อยครึ่งหนึ่งของคนที่ซื้อแบบนี้ได้คืนไม่เกินนี้ และหลายคนได้เท่านี้พอดี เพราะเงินรางวัลเพิ่มทีละขั้น ขั้นละ 1,990 บาท ตัวเลขมาจากการจำลองคน ${NF.format(players)} คน ซื้อเลขสุ่มไม่ซ้ำกันแล้วตรวจกับผลรางวัลจริง ${w.n} งวดล่าสุด (${thd(w.first_date)} ถึง ${thd(w.last_date)}) เงินรางวัลหักอากรแสตมป์ 0.5% แล้ว ถ้าซื้อเลขเดียวกันทั้งชุด คนตรงกลางจะได้คืนน้อยกว่านี้ และโอกาสไม่ได้คืนเลยสูงกว่านี้`;
+  return `แท่งซื้อหวยคือเงินที่คนโชคกลาง ๆ ได้คืน ครึ่งหนึ่งของคนที่ซื้อแบบนี้ได้คืนไม่เกินนี้ และหลายคนได้เท่านี้พอดี เพราะเงินรางวัลเพิ่มทีละขั้น ขั้นละ 1,990 บาท ตัวเลขมาจากการจำลองคน ${NF.format(players)} คน ซื้อหวยทุกงวด เลขสุ่มใหม่ทุกงวด ทุกใบสุ่มแยกกัน แล้วตรวจกับผลรางวัลจริง ${w.n} งวดล่าสุด (${thd(w.first_date)} ถึง ${thd(w.last_date)}) เงินรางวัลหักอากรแสตมป์ 0.5% แล้ว ทางอื่นใส่เงินเท่าค่าหวยทุกวันออกรางวัลด้วยราคาและดอกเบี้ยจริงย้อนหลัง`;
 }
 function paintHero() {
   const s = storyRow(240, H.k); if (!s) return;
-  const per = H.k * H.p, paid = per * s.w.n, back = s.r.prize_q['50'], lost = paid - back, unit = per * 24, slots = Math.round(s.w.n / 24); // one bundle = one year of tickets
-  $('#hHead').innerHTML = `ซื้อหวยงวดละ <span class="nowrap">${baht(per)} บาท</span> <span class="nowrap">ทุกงวด 10 ปี</span><br>${back < paid / 2 ? 'คนทั่วไปได้เงินคืนไม่ถึงครึ่ง' : `คนทั่วไปได้เงินคืนราว ${pct(back / paid, 0)}`}`;
-  countTo($('#hPaid'), paid, ' บาท'); countTo($('#hBack'), back, ' บาท');
-  [['#hKeep', paid, paid], ['#hLose', back, paid]].forEach(([id, v, up]) => { const el = $(id); el.style.setProperty('--n', slots); el.innerHTML = bundles(v, unit, up); });
-  replay($('#hMoney')); paintFan();
-  $('#hUnit').innerHTML = `หนึ่งก้อนคือค่าหวย 1 ปี (${baht(unit)} บาท) ช่องเส้นประคือ<span class="nowrap">เงินที่หายไป</span>`;
-  $('#hPer').textContent = `งวดละ ${baht(per)} บาท · เดือนละ ${baht(per * 2)} บาท · 10 ปีรวม ${baht(paid)} บาท`;
-  $('#hGap').innerHTML = `เงินหายไป <b>${baht(lost)} บาท</b>`;
-  $('#hMoney').setAttribute('aria-label', `จ่ายไป ${baht(paid)} บาท ซื้อหวยแล้วคนทั่วไปได้คืน ${baht(back)} บาท หายไป ${baht(lost)} บาท`);
+  const per = H.k * H.p, paid = per * s.w.n, back = s.r.prize_q['50'], nLose = 100 - Math.round(s.r.p_profit[String(H.p)] * 100);
+  countTo($('#hPaid'), paid); countTo($('#hBack'), back);
+  $('#hVerdict').textContent = `ซื้อแบบนี้ 10 ปี 100 คน ขาดทุน ${nLose} คน`;
   $('#hSrc').textContent = heroSrc(D.stats.story.players, s.w);
 }
 function paintPeople() {
@@ -1722,21 +1758,22 @@ function paintRandom() {
   paintSim();
   if (!real.__bound) { real.__bound = true; $('#rAgain').addEventListener('click', paintSim); bindGridTips(); }
 }
+const HB_LABEL = { gold: 'ทองคำแท่ง', sp500: 'หุ้นอเมริกา', set: 'หุ้นไทย', dep_12m: 'ฝากประจำ' };
 function paintAlts() {
   const box = $('#alts'), s = storyRow(240, H.k); if (!s) return;
   if (!D.inv) { altsMissing('ยังโหลดราคาย้อนหลังไม่ได้ ลองโหลดใหม่อีกครั้ง'); return; }
   const dates = D.draws.slice(-s.w.n).map(d => d.d), amt = H.k * H.p, paid = amt * dates.length, lotto = s.r.prize_q['50'];
-  const rows = STORY_ALTS.map(x => { const a = ASSETS.find(y => y.id === x.id), r = a && dca(a, dates, amt); return r && r.final ? { ...x, v: r.final, cls: '' } : null; }).filter(Boolean);
-  rows.push({ id: 'cash', label: 'เก็บไว้เฉย ๆ', sub: 'ไม่ได้ดอกเบี้ย', v: paid, cls: 'r-cash' });
-  rows.push({ id: 'lotto', label: 'ซื้อหวย', sub: 'คนทั่วไป (คนตรงกลาง)', v: lotto, cls: 'r-lotto' });
+  const rows = STORY_ALTS.map(x => { const a = ASSETS.find(y => y.id === x.id), r = a && dca(a, dates, amt); return r && r.final ? { id: x.id, label: HB_LABEL[x.id], long: x.label, v: r.final, cls: '' } : null; }).filter(Boolean);
+  rows.push({ id: 'cash', label: 'เก็บเฉย ๆ', long: 'เก็บไว้เฉย ๆ ไม่ได้ดอกเบี้ย', v: paid, cls: 'r-cash' });
+  rows.push({ id: 'lotto', label: 'ซื้อหวย', long: 'ซื้อหวย คนโชคกลาง ๆ ถูกรางวัลรวม', v: lotto, cls: 'r-lotto' });
   rows.sort((a, b) => b.v - a.v);
-  const mx = Math.max(...rows.map(r => r.v)), px = paid / mx * 100;
-  const shift = px > 80 ? '-100%' : px < 20 ? '0' : '-50%';
-  box.innerHTML = rows.map((r, i) => `<div class="${r.cls}"><span class="lab">${esc(r.label)}<small>${esc(r.sub)}</small></span><span class="trk"><span class="fill" style="width:${(r.v / mx * 100).toFixed(1)}%;--d:${i * 90}ms"></span><span class="paid" style="left:${px.toFixed(1)}%"></span>${i === rows.length - 1 ? `<span class="paidlab" style="left:${px.toFixed(1)}%;transform:translateX(${shift})">เส้นนี้ = เงินที่จ่ายไป ${baht(paid)} บาท</span>` : ''}</span><span class="val num">${baht(r.v)}<small>${sbaht(r.v - paid)} บาท</small></span></div>`).join('');
-  const allBeat = rows.every(r => r.id === 'lotto' || r.v > lotto);
-  $('#aHead').innerHTML = allBeat ? '10 ปีที่ผ่านมา เอา<span class="nowrap">เงินเท่าค่าหวย</span><span class="nowrap">ไปทางอื่น</span> ทุกทางเหลือเงินมากกว่าซื้อหวย' : '10 ปีที่ผ่านมา ถ้าเอาเงินค่าหวยไปทางอื่น ผลเป็นแบบนี้';
-  $('#aLead').textContent = `ใส่เงินงวดละ ${baht(amt)} บาท ทุกวันออกรางวัล ${dates.length} งวด ตั้งแต่ ${thd(dates[0])} ถึง ${thd(dates[dates.length - 1])} รวม ${baht(paid)} บาท ด้วยราคาและดอกเบี้ยจริงย้อนหลัง`;
-  $('#aRange').hidden = false;
+  const mx = Math.max(...rows.map(r => r.v)), px = paid / mx * 100, first = !box.querySelector('.trk');
+  const shift = px > 78 ? '-100%' : px < 22 ? '0' : '-50%';
+  box.innerHTML = `<div class="hcap" aria-hidden="true"><span></span><span class="trk"><span class="paidlab" style="left:${px.toFixed(1)}%;transform:translateX(${shift})">จ่ายไป ${baht(paid)}</span></span><span></span></div>` + rows.map((r, i) => `<div class="${r.cls}"><span class="lab">${esc(r.label)}</span><span class="trk"><span class="fill" style="width:${(r.v / mx * 100).toFixed(1)}%;--d:${i * 80}ms"></span>${r.id === 'cash' ? '' : `<span class="paid" style="left:${px.toFixed(1)}%"></span>`}</span><span class="val num">${baht(r.v)}</span></div>`).join('');
+  if (first) replay(box);
+  box.setAttribute('aria-label', `เงินที่มีเมื่อครบ 10 ปี จากเงินที่จ่ายไป ${baht(paid)} บาท: ` + rows.map(r => `${r.long} ${baht(r.v)} บาท`).join(' · '));
+  $('#hLegend').innerHTML = `<i class="pl" aria-hidden="true"></i>เส้นตั้งคือเงินที่จ่ายไป ${baht(paid)} บาท (งวดละ ${baht(amt)} บาท ${dates.length} งวด ${thd(dates[0])} ถึง ${thd(dates[dates.length - 1])}) <span class="nowrap">ราคาจริงย้อนหลัง</span> <span class="nowrap">ยังไม่หักค่าธรรมเนียมและภาษี</span>`;
+  $('#aRange').hidden = false; const ab = $('.aband'); if (ab) ab.style.display = '';
   const rg = paintRange(amt, s), risk = $('#aRisk');
   if (rg && rg.rows.length) {
     const cur = Object.fromEntries(rows.map(r => [r.id, r.v / paid])), lq = lotto / paid;
@@ -1746,7 +1783,12 @@ function paintAlts() {
     const list = a => (a.length < 3 ? a.join('และ') : `${a.slice(0, -1).join(' ')} และ${a[a.length - 1]}`);
     risk.innerHTML = `${better.length ? `ช่วง 10 ปีนี้${list(better)}ได้ผลดีกว่าปกติ ` : ''}ถ้าเริ่มปีอื่น ผลอาจน้อยกว่านี้มาก รอบที่แย่ที่สุดในข้อมูล เงิน 100 เหลือ ${worst.map(w => `<span class="nowrap">${esc(w.name)} ${p100(w.q)}</span>${esc(w.note)}`).join(' ')}${worst.every(w => w.q > lq) ? ` แต่ทุกทางยังเหลือมากกว่าหวย ที่คนตรงกลางได้คืน ${p100(lq)} บาท` : ''}`;
     risk.hidden = false;
-  } else risk.hidden = true;
+    const hr = $('#hRisk');
+    if (hr) {
+      hr.innerHTML = `${better.length ? `ช่วง 10 ปีนี้${list(better)}ขึ้นดีกว่าปกติ ` : ''}ถ้าเริ่มปีอื่นอาจได้น้อยกว่านี้มาก${worst.every(w => w.q > lq) ? ' แต่รอบที่แย่ที่สุดของทุกทางยังเหลือมากกว่าหวย' : ''} <a href="#aRange" data-open="aRange">ดูรอบที่แย่ที่สุด</a>`;
+      hr.hidden = false;
+    }
+  } else { risk.hidden = true; const hr = $('#hRisk'); if (hr) hr.hidden = true; }
 }
 function semiMonthly(fromIso, toIso) { // the 1st and 16th of every month, like draw days
   const out = [], a = Date.parse(fromIso), b = Date.parse(toIso);
@@ -1755,10 +1797,11 @@ function semiMonthly(fromIso, toIso) { // the 1st and 16th of every month, like 
   }
   return out;
 }
-function altsMissing(msg) { // band 4 without numbers: no claim, no empty table
-  $('#alts').innerHTML = `<p class="muted">${esc(msg)}</p>`;
-  $('#aHead').textContent = '10 ปีที่ผ่านมา ถ้าเอาเงินค่าหวยไปทางอื่น';
+function altsMissing(msg) { // hero bars without prices: no claim, no empty chart
+  $('#alts').innerHTML = `<p class="muted">${esc(msg)}</p>`; $('#alts').setAttribute('aria-label', msg);
+  $('#hLegend').textContent = ''; const hr = $('#hRisk'); if (hr) hr.hidden = true;
   $('#aRange').hidden = true; $('#aRisk').hidden = true;
+  const ab = $('.aband'); if (ab) ab.style.display = 'none';
 }
 function dcaRatio(data, ds) { // money back per baht put in, buying on every date in ds, no currency change
   let units = 0, px = null;
@@ -1847,7 +1890,7 @@ function watchSeen() { // a band starts its own small motion the first time it s
   bands.forEach(b => io.observe(b));
 }
 function markHome() {
-  $$('#hK button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === H.k)));
+  $$('#hK button').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === H.k)); const n = b.querySelector('b'); if (n) n.textContent = baht(+b.dataset.k * H.p * 2); });
   $$('#hP button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === H.p)));
   $$('#pN button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === H.n)));
 }
@@ -1863,6 +1906,21 @@ function bindHome() { // runs before the data arrives, so early taps are kept an
   on('#hK button', b => { H.k = +b.dataset.k; if (H.k >= 2) { SPLIT.k = H.k; SPLIT.m = Math.max(1, Math.round(H.k * 0.4)); markSplit(); } });
   on('#hP button', b => { H.p = +b.dataset.p; });
   on('#pN button', b => { H.n = +b.dataset.n; });
+  const more = $('#moreBtn'), box = $('#homeMore');
+  const openMore = openHomeMore;
+  if (more && box) more.addEventListener('click', () => {
+    openMore();
+    const t = box.querySelector('h2'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
+    box.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  const hr = $('#hRisk');
+  if (hr && more && box) hr.addEventListener('click', e => {
+    const a = e.target.closest('a[data-open]'); if (!a) return;
+    e.preventDefault(); openMore();
+    const d = document.getElementById(a.dataset.open); if (!d) return;
+    d.open = true; const s = d.querySelector('summary'); if (s) s.focus({ preventScroll: true });
+    d.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+  });
 }
 function homeLocked() { // without stats the page keeps the numbers written at build time (1 ticket, 80 baht, 10 years)
   H.k = 1; H.p = 80; H.n = 240; markHome();
@@ -1878,6 +1936,11 @@ function renderHome() {
 function loadFail(msg) { // say it at the top, and turn the data dot red
   const b = $('#loadErr'); if (b) { $('#loadErrText').textContent = msg; b.hidden = false; }
   const st = $('.stamp2'); if (st) st.classList.add('bad');
+  staleChip();
+}
+function staleChip() { // the first-screen date chip must not stay green when data is old or missing
+  const hd = $('#hDot'); if (hd) hd.classList.add('stale');
+  const hb = $('.lastchip b'); if (hb) hb.textContent = 'ข้อมูลอาจยังไม่อัปเดต';
 }
 
 /* ================= boot ================= */
@@ -1892,7 +1955,7 @@ async function boot() {
     D.draws = draws.map(prep); D.stats = stats; D.meta = meta; D.inv = inv;
   } catch (e) {
     console.error(e); loadFail('โหลดผลรางวัลไม่สำเร็จ ตัวเลขบนหน้านี้เป็นค่าตั้งต้น กดโหลดใหม่');
-    $('#freshText').textContent = 'โหลดข้อมูลไม่สำเร็จ'; homeLocked(); return;
+    $('#freshText').textContent = 'โหลดข้อมูลไม่สำเร็จ'; altsMissing('ยังโหลดข้อมูลไม่ได้ ลองโหลดใหม่อีกครั้ง'); homeLocked(); return;
   }
   if (miss.includes('stats')) loadFail('โหลดตัวเลขจำลองไม่สำเร็จ ตัวเลขบนหน้านี้เป็นค่าตั้งต้น กดโหลดใหม่');
   else if (miss.includes('inv')) loadFail('โหลดราคาทองและหุ้นย้อนหลังไม่สำเร็จ กดโหลดใหม่');
