@@ -1,11 +1,11 @@
 {
- "data_version": "a1a533bed45f34e2",
- "built_at": "2026-12-14T16:49:34+00:00",
- "updated_at": "2026-12-01T10:36:59+00:00",
- "last_draw": "2026-12-01",
- "n_draws": 400,
+ "data_version": "099643657965c7d2",
+ "built_at": "2026-12-17T17:26:15+00:00",
+ "updated_at": "2026-12-17T16:46:08+00:00",
+ "last_draw": "2026-12-17",
+ "n_draws": 401,
  "crosscheck": {
-  "n_draws": 400,
+  "n_draws": 401,
   "n_found": 400,
   "n_main_match": 400,
   "n_all_prizes_match": 348,
@@ -13,7 +13,9 @@
   "lower_mismatch_fields": 59,
   "draws_with_lower_mismatch": 51,
   "n_internal_errors": 0,
-  "missing_in_archive": [],
+  "missing_in_archive": [
+   "2026-12-17"
+  ],
   "not_checked": 0,
   "archive_files": {
    "2020-04-01": "2020-05-16",
@@ -23,7 +25,7 @@
    "2026-01-17"
   ],
   "main_mismatches": [],
-  "checked_at": "2026-12-14T16:47:46+00:00",
+  "checked_at": "2026-12-17T16:47:50+00:00",
   "duplicates": [
    {
     "date": "2010-05-02",
@@ -61,24 +63,24 @@
    "pct_of_all": 0.104
   },
   "sheets": {
-   "draws_in_app": 400,
-   "draws_checked": 400,
-   "draws_readable": 400,
-   "draws_tiers_match": 400,
-   "draws_small_prizes_match": 400,
-   "prize_slots_checked": 67200,
-   "prize_slots_matched": 67200,
-   "draws_all_prize_numbers_on_sheet": 400,
-   "prize_numbers_checked": 67197,
+   "draws_in_app": 401,
+   "draws_checked": 401,
+   "draws_readable": 401,
+   "draws_tiers_match": 401,
+   "draws_small_prizes_match": 401,
+   "prize_slots_checked": 67368,
+   "prize_slots_matched": 67368,
+   "draws_all_prize_numbers_on_sheet": 401,
+   "prize_numbers_checked": 67365,
    "prize_numbers_not_on_sheet": 0,
    "archive_disagreements": 59,
    "glo_matches_sheet": 59,
    "archive_matches_sheet": 0,
    "unclear": 0,
    "unreadable": 0,
-   "checked_at": "2026-12-14T16:47:46+00:00",
-   "last_date": "2026-12-01",
-   "draws_all_match": 400,
+   "checked_at": "2026-12-17T16:47:49+00:00",
+   "last_date": "2026-12-17",
+   "draws_all_match": 401,
    "tier_mismatches": [],
    "not_on_sheet": [],
    "unreadable_dates": [],
@@ -91,7 +93,7 @@
   "2020-04-01": "งวดประจำวันที่ 1 เม.ย. 2563 ออกรางวัลจริงวันที่ 16 พ.ค. 2563 เพราะเลื่อนช่วงโควิด-19"
  },
  "references": [
-  "สำนักงานสลากกินแบ่งรัฐบาล. (2569). ผลการออกรางวัลสลากกินแบ่งรัฐบาล งวด 1 มีนาคม 2553 ถึงงวดล่าสุด [ชุดข้อมูล]. สืบค้นเมื่อ 1 ธันวาคม 2569 จาก https://www.glo.or.th/api/lottery/getLotteryResultByPage",
+  "สำนักงานสลากกินแบ่งรัฐบาล. (2569). ผลการออกรางวัลสลากกินแบ่งรัฐบาล งวด 1 มีนาคม 2553 ถึงงวดล่าสุด [ชุดข้อมูล]. สืบค้นเมื่อ 17 ธันวาคม 2569 จาก https://www.glo.or.th/api/lottery/getLotteryResultByPage",
   "สำนักงานสลากกินแบ่งรัฐบาล. (2566, 31 กรกฎาคม). ขั้นตอนการออกรางวัล. https://www.glo.or.th/mission/awarding/steps",
   "สำนักงานสลากกินแบ่งรัฐบาล. (ม.ป.ป.-ค). อุปกรณ์และวิธีการออกรางวัล. สืบค้นเมื่อ 30 พฤศจิกายน 2569 จาก https://www.glo.or.th/mission/awarding/equipment-implement",
   "สำนักงานสลากกินแบ่งรัฐบาล. (ม.ป.ป.-ก). รายงานประจำปี 2568. https://www.glo.or.th/files/about/annual-report/annual-report/Annual-Report-2568.pdf",
