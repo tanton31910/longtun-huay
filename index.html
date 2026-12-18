@@ -141,11 +141,25 @@ svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-w
 }
 .btn.pri { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
 .btn:active { transform: translateY(1px); }
-.btn.share { margin: 6px 0 0; background: var(--sheet); border-color: var(--line); color: var(--ink2); font-weight: 400; }
+.btn.share { margin: 6px 0 0; background: var(--sheet); border-color: var(--ink); color: var(--ink); font-weight: 500; }
+/* share: the picture button, the two picture sizes, and the link as a small second choice */
+.sizes { display: flex; gap: 8px; margin: 10px 0 0; }
+.sz {
+  flex: 1; min-height: 44px; padding: 8px 0; text-align: center; cursor: pointer;
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; color: var(--ink2);
+  font-family: var(--thai); font-size: 15px; line-height: 1.4;
+}
+.sz[aria-pressed=true] { background: var(--sheet); border: 2px solid var(--cobalt); color: var(--cobalt); font-weight: 600; }
+.copylink { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--ink2); font-family: var(--thai); font-size: 14px; text-decoration: underline; cursor: pointer; }
+#picview { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(17, 19, 24, .78); }
+#picview[hidden] { display: none; }
+#picview .box { width: min(100%, 420px); max-height: 100%; overflow: auto; padding: 12px; background: var(--sheet); border-radius: 10px; text-align: center; }
+#picview img { display: block; width: auto; max-width: 100%; max-height: 68vh; margin: 0 auto 10px; border: 1px solid var(--line); border-radius: 6px; }
+#picview p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 .urlfield { display: block; width: 100%; margin: 8px 0 0; padding: 10px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; font-size: 14px; color: var(--ink); }
 [data-page=spin] .btn.pri { margin-bottom: 14px; } /* air between the button and the result card under it */
 /* a quick double tap on anything tappable must not zoom the page */
-a, button, summary, select, label, [role=button], .chip, .btn, .dots, .g400 i.h, h1.find, .sheet.bars { touch-action: manipulation; }
+a, button, summary, select, label, [role=button], .chip, .btn, .sz, .copylink, .dots, .g400 i.h, h1.find, .sheet.bars { touch-action: manipulation; }
 /* one short message above the tab bar */
 #toast { position: fixed; left: 24px; right: 24px; margin-left: auto; margin-right: auto; width: max-content; bottom: calc(74px + 16px + env(safe-area-inset-bottom)); z-index: 20; max-width: calc(100% - 48px); padding: 10px 16px; background: var(--ink); color: var(--sheet); border-radius: 6px; font-size: 14px; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); }
 #toast.on { opacity: 1; }
@@ -412,7 +426,7 @@ html.reduce svg path { stroke-dashoffset: 0 !important; }
   <a class="btn pri" href="#check">ส่องเลขที่คุณจะซื้อ</a>
   <p class="links"><a href="#compare">เงินเท่านี้ถ้าไปอยู่ที่อื่นราว 10 ปี ได้เท่าไร</a><a href="#deep">ดูสถิติเชิงลึก 401 งวด</a></p>
   <p class="fixed"><span class="dot"></span><span>งวดหน้าโอกาสเท่าเดิมทุกเลข: เลขท้าย 2 ตัว <b class="nowrap">1 ใน 100</b> และรางวัลที่ 1 คือ <b class="nowrap">1 ใน 1,000,000</b></span></p>
-  <button type="button" class="btn share">แชร์หน้านี้</button>
+  <div class="sharebar"></div>
 </section>
 
 <section data-page="check" hidden>
@@ -443,7 +457,7 @@ html.reduce svg path { stroke-dashoffset: 0 !important; }
   <p class="cap asof"></p>
   <details class="how"><summary>ดูวิธีคิดของตัวเลขในหน้านี้</summary><p class="cap"></p></details>
   <p class="links"><a href="#deep/compare">เทียบอีกแบบ เลือกช่วงเวลาได้ ใช้ค่าคาดหวัง</a></p>
-  <button type="button" class="btn share">แชร์หน้านี้</button>
+  <div class="sharebar"></div>
 </section>
 
 <section data-page="deep" hidden>
@@ -952,39 +966,72 @@ function toast(msg) {
   el.textContent = msg; el.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
-// The headline as the page shows it now: counters read as their final value, line breaks as spaces.
-function headlineOf(h) {
-  const c = h.cloneNode(true);
-  $$('svg', c).forEach(x => x.remove());
-  $$('br', c).forEach(x => x.replaceWith(' '));
-  $$('[data-count]', c).forEach(x => { if (x.dataset.final !== undefined) x.textContent = x.dataset.final; });
-  return c.textContent.replace(/\s+/g, ' ').trim();
+// Sharing. People post a picture of the result, not a link, so the main button makes a picture on this phone
+// (share.js) and opens the phone's share sheet with the file in it; where the sheet takes no files the picture
+// is saved instead. The link is a small second choice, "คัดลอกลิงก์". navigator.share runs inside the tap itself
+// (no await before it), because iPhone drops the tap's permission after any wait; so the picture is made ahead.
+let shareSize = 'story'; // 'story' 1080x1920 for stories, 'feed' 1080x1350 for a post; one choice for every page
+const SHARE_EXTRA = '<div class="sizes" role="group" aria-label="ขนาดรูป"><button type="button" class="sz" data-size="story" aria-pressed="true">สตอรี่</button><button type="button" class="sz" data-size="feed" aria-pressed="false">โพสต์ฟีด</button></div>'
+  + '<button type="button" class="copylink">คัดลอกลิงก์</button>';
+function shareColors() {
+  const css = getComputedStyle(document.documentElement);
+  return Object.fromEntries(['paper', 'sheet', 'line', 'ink', 'ink2', 'cobalt', 'teal', 'red', 'loss'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
 }
-// "แชร์หน้านี้": the phone's share sheet with the headline and this page's link. navigator.share runs inside
-// the tap itself (no await before it), because iPhone drops the tap's permission after any wait. Where it is
-// missing or fails, the link is copied; where copying fails too, the link shows in a field to select.
-function sharePage(sec) {
-  const url = location.href, text = headlineOf($('h1.find', sec));
-  const copy = () => {
-    const field = () => {
-      let f = $('.urlfield', sec);
-      if (!f) { f = document.createElement('input'); f.className = 'urlfield'; f.readOnly = true; f.setAttribute('aria-label', 'ลิงก์ของหน้านี้'); $('.btn.share', sec).insertAdjacentElement('afterend', f); }
-      f.value = url; f.focus(); f.select();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => toast('คัดลอกลิงก์แล้ว'), field);
-    } else field();
+// Where the phone cannot share a file, the picture is saved, and also shown on screen: an app's built-in browser may
+// block the download, and on a phone a picture pressed and held can be saved to Photos for a story.
+function showPicture(p) {
+  let v = $('#picview');
+  if (!v) {
+    v = document.createElement('div'); v.id = 'picview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'รูปที่จะแชร์');
+    v.innerHTML = '<div class="box"><img alt="รูปที่จะแชร์"><p>กดค้างที่รูปแล้วเลือกบันทึกรูป หรือส่งต่อ</p><button type="button" class="btn pri close">ปิด</button></div>';
+    document.body.appendChild(v);
+    $('.close', v).addEventListener('click', () => { v.hidden = true; URL.revokeObjectURL($('img', v).src); });
+    v.addEventListener('click', e => { if (e.target === v) $('.close', v).click(); });
+  }
+  $('img', v).src = URL.createObjectURL(p.blob);
+  v.hidden = false;
+}
+// The link: copied (the phone's share sheet is for the picture); where copying fails, it shows in a field to select.
+function copyLink(box) {
+  const url = location.href;
+  const field = () => {
+    let f = $('.urlfield', box);
+    if (!f) { f = document.createElement('input'); f.className = 'urlfield'; f.readOnly = true; f.setAttribute('aria-label', 'ลิงก์ของหน้านี้'); $('.copylink', box).insertAdjacentElement('afterend', f); }
+    f.value = url; f.focus(); f.select();
   };
-  const failed = e => { if (!(e && e.name === 'AbortError')) copy(); };
-  if (typeof navigator.share === 'function') {
-    try { Promise.resolve(navigator.share({ title: 'ลงทุนหวย', text, url })).catch(failed); } catch (e) { failed(e); }
-  } else copy();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => toast('คัดลอกลิงก์แล้ว'), field);
+  else field();
 }
-function bindShare(sec) { const b = $('.btn.share', sec); if (b) b.addEventListener('click', () => sharePage(sec)); }
+// box holds the picture button btn, the two size buttons and the copy-link button; getView() builds the picture's
+// view from what is on screen right now. Returns ahead(): make the picture for the screen as it is (call it after
+// the screen changes, when idle).
+function bindShareBox(box, btn, getView) {
+  const mark = () => $$('.sizes .sz').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === shareSize)));
+  const make = () => { const v = window.LHShare && getView(); if (v) window.LHShare.prepare(v, shareSize).catch(e => console.error('share image:', e)); };
+  const ahead = () => { if (typeof requestIdleCallback === 'function') requestIdleCallback(make, { timeout: 1500 }); else setTimeout(make, 300); };
+  mark();
+  $$('.sz', box).forEach(b => b.addEventListener('click', () => { shareSize = b.dataset.size; mark(); make(); }));
+  btn.addEventListener('click', () => {
+    const v = window.LHShare && getView();
+    if (!v) return; // the page is still drawing
+    window.LHShare.share(v, shareSize).then(res => { if (res === 'downloaded' && window.LHShare.saved()) showPicture(window.LHShare.saved()); else if (res === 'retry') toast('แชร์ไม่สำเร็จ แตะอีกครั้งเพื่อบันทึกรูป'); else if (res === 'again') toast('แชร์ไม่สำเร็จ แตะอีกครั้ง'); }).catch(e => console.error('share image:', e));
+  });
+  $('.copylink', box).addEventListener('click', () => copyLink(box));
+  return ahead;
+}
+// The text of an element as the page shows it now: counters at their final value, line breaks as spaces.
+function plainText(el, drop, br = ' ') {
+  const c = el.cloneNode(true);
+  $$('svg', c).forEach(x => x.remove());
+  if (drop) $$(drop, c).forEach(x => x.remove());
+  $$('br', c).forEach(x => x.replaceWith('\u0001'));
+  $$('[data-count]', c).forEach(x => { if (x.dataset.final !== undefined) x.textContent = x.dataset.final; });
+  return c.textContent.replace(/\s+/g, ' ').replace(/ ?\u0001 ?/g, br).trim(); // br: what a <br> becomes (a space, or a line break for the picture)
+}
 function pageHome() {
   const sec = $('section[data-page=home]'), h = $('h1.find', sec), mark = $('.mark', h), ring = $('.ring path', h);
   const [loseEl, paidEl, backEl] = $$('[data-count]', sec), box = $('.dots', sec);
-  let k = 1, lose = parseInt(loseEl.textContent, 10) || 0; // the build already wrote the 160-baht numbers
+  let k = 1, lose = parseInt(loseEl.textContent, 10) || 0, ahead = null; // the build already wrote the 160-baht numbers; ahead() makes the share picture
   const row = kk => {
     const s = storyRow(240, kk);
     return s && { lose: 100 - Math.round(s.r.p_profit['80'] * 100), paid: 240 * TICKET * kk, back: s.r.prize_q['50'] };
@@ -1001,12 +1048,20 @@ function pageHome() {
       $('.mo', sec).textContent = baht(2 * TICKET * k); $('.tk', sec).textContent = 2 * k; $('.wins', sec).textContent = 100 - v.lose;
     }
     mark.classList.add('in'); drawPath(ring); dots();
+    if (ahead) ahead(); // the share picture follows the numbers and dots now on screen
   };
   renderChips($('.chips', sec), k, row(k) ? x => { k = x; play(); } : null); // no stats: chips off, build numbers stay
-  box.addEventListener('click', dots);
+  box.addEventListener('click', () => { dots(); if (ahead) ahead(); });
   onEnter(h, play);
   replayOnTap(h, play);
-  bindShare(sec);
+  const bar = $('.sharebar', sec);
+  bar.innerHTML = '<button type="button" class="btn share">แชร์เป็นรูป</button>' + SHARE_EXTRA;
+  ahead = bindShareBox(bar, $('.btn.share', bar), () => $$('.dots i', sec).length !== 100 ? null : ({
+    kind: 'home', head: plainText($('h1.find', sec)).replace(/\s*ขาดทุน.*$/, ''), sub: `ซื้อเดือนละ ${$('.mo', sec).textContent} บาท (${$('.tk', sec).textContent} ใบ)`,
+    lose, dots: $$('.dots i', sec).map(i => i.classList.contains('win')), money: plainText($('.bubble.home', sec), '.who'),
+    close: 'งวดหน้าโอกาสเท่าเดิม', question: 'คุณซื้อเดือนละกี่ใบ', url: SHARE_URL, n: D.draws.length, colors: shareColors()
+  }));
+  ahead();
 }
 // Every [data-anim] of a page gets .in when it comes on screen (the CSS fades it in).
 function animate(sec) { $$('[data-anim]', sec).forEach(el => onEnter(el, () => el.classList.add('in'))); }
@@ -1110,13 +1165,13 @@ function checkMore(r) {
 // What the share image (share.js, window.LHShare) draws for one result; colours come from the CSS variables.
 const SHARE_URL = 'tanton31910.github.io/longtun-huay';
 function shareView(r, v) {
-  const css = getComputedStyle(document.documentElement), byI = new Map(r.hits.map(h => [h.i, h]));
+  const byI = new Map(r.hits.map(h => [h.i, h]));
   return {
     num: r.num, head: v.head, money: v.money, last2: v.last2, close: v.close,
     verdict: r.spend == null ? `ถูกรางวัล ${r.hits.length} ครั้ง` : netWords(r.spend, r.net),
     question: `เลขประจำตัวคุณออกกี่ครั้งใน ${r.n} งวด`, url: SHARE_URL, n: r.n,
     cells: Array.from({ length: r.n }, (_, i) => { const h = byI.get(i); return { hit: !!h, big: !!h && h.prize >= 20000 }; }),
-    colors: Object.fromEntries(['paper', 'sheet', 'line', 'ink', 'ink2', 'cobalt', 'red', 'loss'].map(k => [k, css.getPropertyValue('--' + k).trim()]))
+    colors: shareColors()
   };
 }
 // The first screen of one result (spec section 15), then layer 2 folded away.
@@ -1153,7 +1208,7 @@ function renderCheck(r) {
     + `<div class="legend"><span><b>×</b> กากบาทสีน้ำเงินคืองวดที่ถูกรางวัล</span><span><b class="m">■</b> ช่องทึบคือถูก <span class="nowrap">20,000 บาท</span>ขึ้นไป</span><span>ช่องว่างคือไม่ถูก</span></div>`
     + `<p class="bubble"><span class="who">นักสถิติบอกว่า</span>${numsBold(v.head + ' ' + v.last2)}</p></div>`
     + `<p class="fixed"><span class="dot"></span><span>${FIXED_LINE}</span></p>`
-    + `<button type="button" class="btn pri">แชร์ใบตรวจเลขนี้</button>`
+    + `<button type="button" class="btn pri">แชร์ใบตรวจเลขนี้</button>` + SHARE_EXTRA
     + `<p class="links"><a href="#" role="button" aria-expanded="false" aria-controls="checkMore">ถูกอะไรบ้าง ดูทีละรางวัล</a><a href="#deep/method">วิธีคิดและตารางรางวัล</a></p>`
     + `<div id="checkMore" hidden>${checkMore(r)}</div>`;
   box.hidden = false;
@@ -1169,13 +1224,7 @@ function renderCheck(r) {
     more.hidden = !more.hidden; open.setAttribute('aria-expanded', String(!more.hidden));
     if (!more.hidden) more.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
   });
-  $('.btn.pri', box).addEventListener('click', () => {
-    if (window.LHShare) window.LHShare.share(shareView(r, v)).then(res => { if (res === 'retry') toast('แชร์ไม่สำเร็จ แตะอีกครั้งเพื่อบันทึกรูป'); else if (res === 'again') toast('แชร์ไม่สำเร็จ แตะอีกครั้ง'); }).catch(e => console.error('share image:', e));
-  });
-  if (window.LHShare) { // make the picture while the page is still, so the share tap has nothing to wait for
-    const view = shareView(r, v), make = () => window.LHShare.prepare(view).catch(e => console.error('share image:', e));
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(make, { timeout: 1500 }); else setTimeout(make, 300);
-  }
+  bindShareBox(box, $('.btn.pri', box), () => shareView(r, v))(); // the picture is made while the page is still, so the share tap has nothing to wait for
   drawPath($('.hand path', box));
   const sheet = $('.sheet.check', box), got = $('h1.find [data-count]', box);
   const play = () => {
@@ -1268,9 +1317,10 @@ function pageCompare() {
   $('.asof', sec).innerHTML = 'ตัวเลขเป็นบาท คือเงินที่มี<span class="nowrap">ตอนครบ 240 งวด (ราว 10 ปี)</span> '
     + `ส่วนซื้อหวยคือเงินที่ผู้ซื้อจำลองครึ่งหนึ่งได้คืนไม่เกินนี้ <span class="nowrap">จำลองจากผลจริง ${n} งวด</span><br>`
     + (priced ? `ราคาจริงตั้งแต่ <span class="nowrap">${thd(dates[0])}</span> ถึง <span class="nowrap">${thd(upto)}</span> ` : '') + 'ผลในอดีตไม่รับประกันอนาคต';
+  let curRows = [], curK = 1, ahead = null; // what is drawn now, for the share picture
   const draw = k => { // the rows with their final numbers, biggest first; a missing price series says so
     const s = storyRow(240, k);
-    const rows = [
+    const rows = curRows = [
       ...STORY_ALTS.map(a => { const r = run(a.id, k); return { k: HB_LABEL[a.id], v: r ? r.final : null, miss: 'ไม่มีข้อมูลราคา' }; }),
       { k: 'เก็บเฉย ๆ', v: n * TICKET * k, cls: ' keep' },
       { k: 'ซื้อหวย', v: s ? s.r.prize_q['50'] : null, cls: ' lotto', miss: 'ไม่มีข้อมูลจำลอง' }
@@ -1280,6 +1330,7 @@ function pageCompare() {
       ? `<span class="na">${r.miss}</span><span class="v"></span></div>`
       : `<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="${pencilPath(2, 8, Math.max(4, 2 + 196 * r.v / top), 11 + i)}"/></svg>`
         + `<span class="v num" data-count data-v="${r.v}">${baht(r.v)}</span></div>`)).join('');
+    curK = k;
     // what the page's numbers are, for the budget picked now: the same period, budget and method as the bars
     const st = D.stats && D.stats.story, paid = n * TICKET * k;
     $('.how .cap', sec).innerHTML = `ช่วงเวลา: ${n} งวดล่าสุด ตั้งแต่ ${thd(dates[0])} ถึง ${thd(dates[n - 1])} (ราว 10 ปี) `
@@ -1292,6 +1343,7 @@ function pageCompare() {
     $$('.keep .v', box).forEach(v => { v.style.color = 'var(--ink)'; });
   };
   const play = () => { // bars drawn from the left, numbers counted up (a replay tap took .in off the card)
+    if (ahead) ahead(); // the share picture follows the bars now on screen
     box.classList.add('in');
     $$('path', box).forEach(p => drawPath(p));
     $$('[data-count]', box).forEach(el => countTo(el, +el.dataset.v));
@@ -1301,7 +1353,15 @@ function pageCompare() {
   renderChips($('.chips', sec), k, x => { k = x; draw(k); play(); });
   onEnter(box, play);
   replayOnTap(box, play);
-  bindShare(sec);
+  const bar = $('.sharebar', sec);
+  bar.innerHTML = '<button type="button" class="btn share">แชร์เป็นรูป</button>' + SHARE_EXTRA;
+  ahead = bindShareBox(bar, $('.btn.share', bar), () => ({
+    kind: 'compare', head: plainText($('h1.find', sec), null, '\n'), sub: `ซื้อเดือนละ ${baht(2 * TICKET * curK)} บาท ครบ ${n} งวด (ราว 10 ปี)`,
+    rows: curRows.map(r => ({ k: r.k, v: r.v, cls: (r.cls || '').trim(), miss: r.miss || '' })),
+    note: 'ตัวเลขเป็นบาท คือเงินที่มีตอนครบ 240 งวด ส่วนซื้อหวยคือเงินที่ผู้ซื้อจำลองครึ่งหนึ่งได้คืนไม่เกินนี้ ผลในอดีตไม่รับประกันอนาคต',
+    close: 'งวดหน้าโอกาสเท่าเดิม', question: 'ถ้าเป็นคุณ จะเก็บเงินก้อนนี้ไว้ที่ไหน', url: SHARE_URL, n: D.draws.length, colors: shareColors()
+  }));
+  ahead();
 }
 /* the deep page: the old tabs, one topic at a time under #deep/<key> */
 const DEEP_KEYS = ['results', 'spin', 'lab', 'money', 'compare', 'game', 'method'];
@@ -2159,24 +2219,37 @@ boot();
 
 </script>
 <script>
-/* The share image: one checked number drawn on a 1080x1920 canvas (a phone story) and handed to the
-   phone's share sheet, or downloaded where there is none. The only global is window.LHShare, because this
-   file runs in its own script tag after app.js. Colours come in view.colors (app.js reads the CSS
-   variables), so the image follows the design without changes here. */
+/* The share picture, drawn on this phone and handed to its share sheet, or downloaded where there is none.
+   Three kinds: a checked number (view.kind 'check', the default), the home summary ('home') and the money
+   comparison ('compare'). Two sizes: 'story' 1080x1920 (Instagram and Facebook stories) and 'feed' 1080x1350
+   (a feed post, 4:5). The only global is window.LHShare, because this file runs in its own script tag after
+   app.js. Colours come in view.colors (app.js reads the CSS variables), so the picture follows the design
+   without changes here. */
 {
   'use strict';
-  const W = 1080, H = 1920, X0 = 108, X1 = 972; // the sheet's text column
-  const KEYS = ['num', 'head', 'money', 'last2', 'close', 'verdict', 'question', 'url', 'n', 'cells', 'colors'];
+  const W = 1080, X0 = 108, X1 = 972; // the sheet's text column
+  const HEIGHTS = { story: 1920, feed: 1350 };
   const COLORS = ['paper', 'sheet', 'line', 'ink', 'ink2', 'cobalt', 'red', 'loss'];
   const THAI = '"Noto Sans Thai", Thonburi, Tahoma, sans-serif';
   const font = (w, px, fam) => `${w} ${px}px ${fam === 'disp' ? '"Mitr"' : '"Sarabun"'}, ${THAI}`;
 
+  const NEED = {
+    check: ['num', 'head', 'money', 'last2', 'close', 'verdict', 'question', 'url', 'n', 'cells', 'colors'],
+    home: ['head', 'sub', 'lose', 'dots', 'money', 'close', 'question', 'url', 'n', 'colors'],
+    compare: ['head', 'sub', 'rows', 'note', 'close', 'question', 'url', 'n', 'colors']
+  };
+  const kindOf = view => (view && view.kind) || 'check';
   function check(view) {
     if (!view || typeof view !== 'object') throw new TypeError('LHShare: view must be an object');
-    for (const k of KEYS) if (!(k in view) || view[k] == null) throw new TypeError(`LHShare: view.${k} is missing`);
+    const need = NEED[kindOf(view)];
+    if (!need) throw new TypeError(`LHShare: unknown view.kind ${view.kind}`);
+    for (const k of need) if (!(k in view) || view[k] == null) throw new TypeError(`LHShare: view.${k} is missing`);
     for (const k of COLORS) if (!view.colors[k]) throw new TypeError(`LHShare: view.colors.${k} is missing`);
-    if (!Array.isArray(view.cells) || view.cells.length !== view.n) throw new TypeError(`LHShare: view.cells must have ${view.n} cells`);
+    if (kindOf(view) === 'check' && (!Array.isArray(view.cells) || view.cells.length !== view.n)) throw new TypeError(`LHShare: view.cells must have ${view.n} cells`);
+    if (kindOf(view) === 'home' && (!Array.isArray(view.dots) || view.dots.length !== 100)) throw new TypeError('LHShare: view.dots must have 100 dots');
+    if (kindOf(view) === 'compare' && (!Array.isArray(view.rows) || !view.rows.length)) throw new TypeError('LHShare: view.rows must list the rows');
   }
+  const heightOf = size => { if (!HEIGHTS[size]) throw new TypeError(`LHShare: unknown size ${size}`); return HEIGHTS[size]; };
 
   // Thai has no spaces between words: break at word boundaries (Intl.Segmenter), else at characters. An opening
   // bracket, a range's dash, or a full stop with no space after it (ส.ค., 0.55) joins the piece after it; a closing
@@ -2192,14 +2265,20 @@ boot();
     }
     return out;
   };
-  function lines(ctx, text, width, max) {
+  // A \n in the text starts a new line (the page's own line breaks); each part is then wrapped to the width.
+  function wrap(ctx, text, width) {
     const out = []; let cur = '';
-    for (const p of pieces(String(text))) {
+    for (const p of pieces(text)) {
       const next = cur + p;
       if (cur.trim() && ctx.measureText(next.trimEnd()).width > width) { out.push(cur.trim()); cur = p.trimStart(); }
       else cur = next;
     }
     if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function lines(ctx, text, width, max) {
+    const out = [];
+    for (const part of String(text).split('\n')) out.push(...wrap(ctx, part, width));
     if (out.length > max) { // keep max lines, end the last one with an ellipsis that fits
       out.length = max;
       let last = out[max - 1];
@@ -2220,7 +2299,7 @@ boot();
     return px;
   }
 
-  function paper(ctx, c) {
+  function paper(ctx, c, H) {
     ctx.fillStyle = c.paper; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = c.line; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let x = 0; x <= W; x += 36) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
@@ -2244,9 +2323,10 @@ boot();
     ls.forEach((l, i) => ctx.fillText(l, 0, (i - (ls.length - 1) / 2) * lh));
     ctx.restore();
   }
-  // n cells, 20 a row like the ticket sheet on the page: cobalt cross = a prize, solid cobalt = 20,000 baht and up.
-  function grid(ctx, c, cells, top, maxH) {
-    const cols = 20, rows = Math.max(1, Math.ceil(cells.length / cols)), pitch = Math.min(36, Math.floor((maxH + 5) / rows)), s = pitch - 5;
+  // n cells, `cols` a row (20 like the ticket sheet on the page, 40 in a feed picture that has less height):
+  // cobalt cross = a prize, solid cobalt = 20,000 baht and up.
+  function grid(ctx, c, cells, top, maxH, cols = 20, maxPitch = 36) {
+    const rows = Math.max(1, Math.ceil(cells.length / cols)), pitch = Math.min(maxPitch, Math.floor((maxH + 5) / rows)), s = pitch - 5, pad = Math.max(3, Math.round(s * 0.25));
     const x0 = Math.round((W - (cols * pitch - 5)) / 2);
     cells.forEach((cell, i) => {
       const x = x0 + (i % cols) * pitch, y = top + Math.floor(i / cols) * pitch;
@@ -2254,44 +2334,117 @@ boot();
       else { ctx.strokeStyle = c.loss; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.75, y + 0.75, s - 1.5, s - 1.5); }
       if (cell.hit) {
         ctx.strokeStyle = cell.big ? c.sheet : c.cobalt; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + s - 4, y + s - 4); ctx.moveTo(x + s - 4, y + 4); ctx.lineTo(x + 4, y + s - 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + pad, y + pad); ctx.lineTo(x + s - pad, y + s - pad); ctx.moveTo(x + s - pad, y + pad); ctx.lineTo(x + pad, y + s - pad); ctx.stroke();
       }
     });
     return top + rows * pitch - 5;
   }
 
-  function render(view) {
+  // Everything under the sheet is measured from the bottom edge, so both sizes end the same way: the fixed
+  // sentence, the question for the comments, the address and the source.
+  function bottom(ctx, c, view, H, source) {
+    const d = H - 1920;
+    ctx.fillStyle = c.red; ctx.beginPath(); ctx.arc(84, 1626 + d, 8, 0, 2 * Math.PI); ctx.fill();
+    ctx.font = font(500, 40, 'disp'); ctx.fillStyle = c.ink; ctx.fillText(view.close, 106, 1640 + d);
+    para(ctx, view.question, 72, 1722 + d, { width: W - 144, size: 46, lh: 58, max: 1, fam: 'disp', w: 500, color: c.cobalt });
+    ctx.font = font(600, 34, 'body'); ctx.fillStyle = c.ink; ctx.fillText(view.url, 72, 1800 + d);
+    para(ctx, source, 72, 1866 + d, { width: W - 144, size: 28, lh: 36, max: 1, color: c.ink2 });
+  }
+  function header(ctx, c, tag) {
+    ctx.font = font(500, 44, 'disp'); ctx.fillStyle = c.ink; ctx.fillText('ลงทุนหวย', 72, 106);
+    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.textAlign = 'right'; ctx.fillText(tag, W - 72, 106); ctx.textAlign = 'left';
+  }
+
+  function drawCheck(ctx, c, view, H) {
+    const feed = H < 1920;
+    header(ctx, c, 'ใบตรวจเลข');
+    sheet(ctx, c, 150, H - 360);
+    // the number, with the verdict stamp beside it
+    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.fillText('เลขที่ส่อง', X0, feed ? 214 : 232);
+    const numPx = fit(ctx, view.num, feed ? 130 : 150, 540, 600, 'disp');
+    ctx.font = font(600, numPx, 'disp'); ctx.fillStyle = c.cobalt; ctx.fillText(view.num, X0, feed ? 336 : 382);
+    stamp(ctx, c, view.verdict, 820, feed ? 276 : 318, 300);
+    let y = para(ctx, view.head, X0, feed ? 414 : 466, { size: feed ? 38 : 40, lh: feed ? 50 : 56, max: feed ? 3 : 4, fam: 'disp', w: 500, color: c.ink });
+    // the ticket sheet
+    ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2;
+    ctx.fillText(`${view.n} งวด ช่องละงวด  ×  ถูกรางวัล`, X0, y + (feed ? 50 : 60));
+    // the grid takes what the two lines under it leave of the sheet
+    const lh2 = feed ? 38 : 42, lhm = feed ? 40 : 44, hasMoney = !!String(view.money).trim();
+    const count = (t, w, px, max) => { ctx.font = font(w, px, 'body'); return Math.min(lines(ctx, t, X1 - X0, max).length, max); };
+    const below = (feed ? 48 : 56) + (count(view.last2, 400, feed ? 28 : 30, 2) - 1) * lh2 + (hasMoney ? (feed ? 44 : 50) + (count(view.money, 600, feed ? 30 : 32, 2) - 1) * lhm : 0) + 44;
+    const top = y + (feed ? 70 : 86);
+    y = grid(ctx, c, view.cells, top, H - 360 - below - top, feed ? Math.ceil(view.cells.length / 10) : 20, feed ? 22 : 36); // story: 20 a row like the page's sheet; feed: 10 rows so the sheet is short enough
+    y = para(ctx, view.last2, X0, y + (feed ? 48 : 56), { size: feed ? 28 : 30, lh: lh2, max: 2, color: c.ink2 });
+    if (hasMoney) para(ctx, view.money, X0, y + (feed ? 44 : 50), { size: feed ? 30 : 32, lh: lhm, max: 2, w: 600, color: c.ink });
+    bottom(ctx, c, view, H, `ลงทุนหวย ข้อมูล ${view.n} งวดจากสำนักงานสลากกินแบ่งรัฐบาล`);
+  }
+
+  // Home: the headline number (how many of 100 buyers lose), the 100 dots as the page shows them, the money line.
+  function drawHome(ctx, c, view, H) {
+    const feed = H < 1920, lose = String(view.lose);
+    header(ctx, c, 'ซื้อหวยราว 10 ปี');
+    sheet(ctx, c, 150, H - 360);
+    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.fillText(view.sub, X0, feed ? 214 : 232, X1 - X0);
+    ctx.font = font(500, feed ? 40 : 46, 'disp'); ctx.fillStyle = c.ink; ctx.fillText(view.head, X0, feed ? 276 : 308, X1 - X0);
+    // the number
+    const numPx = feed ? 220 : 300, numY = feed ? 530 : 620;
+    ctx.font = font(600, numPx, 'disp'); ctx.fillStyle = c.ink; ctx.fillText(lose, X0, numY);
+    const numW = ctx.measureText(lose).width;
+    // one red pen ring round the number, open like the one on the page's headline
+    ctx.save(); ctx.translate(X0 + numW / 2, numY - numPx * 0.38); ctx.rotate(-0.04);
+    ctx.strokeStyle = c.red; ctx.lineWidth = feed ? 5 : 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, 0, numW / 2 + (feed ? 24 : 34), numPx * 0.42, 0, 0.35 * Math.PI, 2.25 * Math.PI); ctx.stroke(); ctx.restore();
+    ctx.font = font(500, feed ? 46 : 60, 'disp'); ctx.fillStyle = c.ink;
+    if (feed) { ctx.fillText('คน', X0 + numW + 46, numY - 120); ctx.fillText('ขาดทุน', X0 + numW + 46, numY - 60); }
+    else ctx.fillText('คนขาดทุน จากทั้งหมด 100 คน', X0, numY + 84);
+    // the 100 dots
+    const pitch = feed ? 36 : 50, r = pitch * 0.36, gx = feed ? X1 - 10 * pitch + pitch / 2 : Math.round((W - 10 * pitch) / 2 + pitch / 2), gy = (feed ? 340 : 770) + pitch / 2;
+    view.dots.forEach((win, i) => {
+      ctx.beginPath(); ctx.arc(gx + (i % 10) * pitch, gy + Math.floor(i / 10) * pitch, r, 0, 2 * Math.PI);
+      ctx.fillStyle = win ? c.cobalt : c.loss; ctx.fill();
+    });
+    const dotsEnd = gy - pitch / 2 + 10 * pitch;
+    ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2;
+    if (feed) { ctx.textAlign = 'right'; ctx.fillText('น้ำเงินคือคนที่ไม่ขาดทุน เทาคือคนที่ขาดทุน', X1, dotsEnd + 40); ctx.textAlign = 'left'; }
+    else ctx.fillText('1 จุดคือ 1 คน สีน้ำเงินคือคนที่ไม่ขาดทุน สีเทาคือคนที่ขาดทุน', X0, dotsEnd + 46);
+    // the money line, said by the statistician
+    const by = feed ? dotsEnd + 104 : dotsEnd + 112;
+    ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2; ctx.fillText('นักสถิติบอกว่า', X0, by);
+    para(ctx, view.money, X0, by + 50, { size: feed ? 30 : 36, lh: feed ? 44 : 52, max: 3, fam: 'disp', w: 500, color: c.ink });
+    bottom(ctx, c, view, H, `จำลองจากผลจริง ${view.n} งวดของสำนักงานสลากกินแบ่งรัฐบาล`);
+  }
+
+  // Compare: the same money six ways, one bar each, biggest first, coloured as on the page: lottery red, cash grey, the rest teal.
+  function drawCompare(ctx, c, view, H) {
+    const feed = H < 1920, rows = view.rows, top0 = feed ? 214 : 232;
+    header(ctx, c, 'เงินเท่ากัน ราว 10 ปี');
+    sheet(ctx, c, 150, H - 360);
+    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.fillText(view.sub, X0, top0, X1 - X0);
+    const y = para(ctx, view.head, X0, top0 + 70, { size: feed ? 44 : 52, lh: feed ? 58 : 68, max: 3, fam: 'disp', w: 500, color: c.ink });
+    const noteLines = 2, noteLh = 38, noteTop = H - 360 - 40 - (noteLines - 1) * noteLh;
+    const first = y + (feed ? 60 : 90), step = Math.min(feed ? 74 : 150, Math.floor((noteTop - 60 - first) / rows.length));
+    const top = Math.max(1, ...rows.map(r => r.v || 0));
+    rows.forEach((r, i) => {
+      const yy = first + i * step, lot = r.cls === 'lotto', keep = r.cls === 'keep', teal = c.teal || c.cobalt, col = lot ? c.red : keep ? c.loss : teal;
+      ctx.font = font(lot ? 600 : 400, feed ? 32 : 40, 'body'); ctx.fillStyle = lot ? c.red : c.ink2; ctx.textAlign = 'left'; ctx.fillText(r.k, X0, yy);
+      if (r.v == null) { ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2; ctx.textAlign = 'right'; ctx.fillText(r.miss, X1, yy); ctx.textAlign = 'left'; return; }
+      ctx.font = font(600, feed ? 34 : 44, 'disp'); ctx.fillStyle = lot ? c.red : keep ? c.ink : teal; ctx.textAlign = 'right'; ctx.fillText(Math.round(r.v).toLocaleString('th-TH'), X1, yy); ctx.textAlign = 'left';
+      const bw = Math.max(8, (X1 - X0) * r.v / top), bh = feed ? 16 : 28;
+      ctx.fillStyle = col; ctx.fillRect(X0, yy + (feed ? 12 : 18), bw, bh);
+    });
+    para(ctx, view.note, X0, noteTop, { size: 28, lh: noteLh, max: noteLines, color: c.ink2 });
+    bottom(ctx, c, view, H, `ลงทุนหวย ข้อมูล ${view.n} งวดจากสำนักงานสลากกินแบ่งรัฐบาล`);
+  }
+
+  const DRAW = { check: drawCheck, home: drawHome, compare: drawCompare };
+  function render(view, size = 'story') {
     check(view);
-    const c = view.colors, cv = document.createElement('canvas');
+    const H = heightOf(size), c = view.colors, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    paper(ctx, c);
-    // header on the graph paper
-    ctx.font = font(500, 44, 'disp'); ctx.fillStyle = c.ink; ctx.fillText('ลงทุนหวย', 72, 106);
-    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.textAlign = 'right'; ctx.fillText('ใบตรวจเลข', W - 72, 106); ctx.textAlign = 'left';
-    sheet(ctx, c, 150, 1560);
-    // the number, with the verdict stamp beside it
-    ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.fillText('เลขที่ส่อง', X0, 232);
-    const numPx = fit(ctx, view.num, 150, 540, 600, 'disp');
-    ctx.font = font(600, numPx, 'disp'); ctx.fillStyle = c.cobalt; ctx.fillText(view.num, X0, 382);
-    stamp(ctx, c, view.verdict, 820, 318, 300);
-    let y = para(ctx, view.head, X0, 466, { size: 40, lh: 56, max: 4, fam: 'disp', w: 500, color: c.ink });
-    // the ticket sheet
-    ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2;
-    ctx.fillText(`${view.n} งวด ช่องละงวด  ×  ถูกรางวัล`, X0, y + 60);
-    // the grid takes what the two lines under it leave of the sheet (it ends at 1560)
-    const hasMoney = !!String(view.money).trim(), count = (t, w, px, max) => { ctx.font = font(w, px, 'body'); return Math.min(lines(ctx, t, X1 - X0, max).length, max); };
-    const below = 56 + (count(view.last2, 400, 30, 2) - 1) * 42 + (hasMoney ? 50 + (count(view.money, 600, 32, 2) - 1) * 44 : 0) + 44;
-    y = grid(ctx, c, view.cells, y + 86, 1560 - below - (y + 86));
-    y = para(ctx, view.last2, X0, y + 56, { size: 30, lh: 42, max: 2, color: c.ink2 });
-    if (hasMoney) para(ctx, view.money, X0, y + 50, { size: 32, lh: 44, max: 2, w: 600, color: c.ink });
-    // below the sheet: the fixed sentence, the question for the comments, the address and the source
-    ctx.fillStyle = c.red; ctx.beginPath(); ctx.arc(84, 1626, 8, 0, 2 * Math.PI); ctx.fill();
-    ctx.font = font(500, 40, 'disp'); ctx.fillStyle = c.ink; ctx.fillText(view.close, 106, 1640);
-    para(ctx, view.question, 72, 1722, { width: W - 144, size: 46, lh: 58, max: 1, fam: 'disp', w: 500, color: c.cobalt });
-    ctx.font = font(600, 34, 'body'); ctx.fillStyle = c.ink; ctx.fillText(view.url, 72, 1800);
-    para(ctx, `ลงทุนหวย ข้อมูล ${view.n} งวดจากสำนักงานสลากกินแบ่งรัฐบาล`, 72, 1866, { width: W - 144, size: 28, lh: 36, max: 1, color: c.ink2 });
+    paper(ctx, c, H);
+    DRAW[kindOf(view)](ctx, c, view, H);
     return cv;
   }
 
@@ -2305,27 +2458,28 @@ boot();
   // iPhone Safari lets navigator.share run only straight from the tap: any await before it can cost the tap its
   // permission (NotAllowedError). So the PNG is made ahead of time (prepare), and the tap hands it over at once.
   let ready = null; // the picture made for the view on screen: { key, name, file, blob, retry, promise }
-  const keyOf = v => [v.num, v.n, v.verdict, v.head].join('|');
-  function prepare(view) {
-    check(view);
-    const key = keyOf(view);
+  const keyOf = (v, size) => [kindOf(v), size, v.num, v.n, v.verdict, v.head, v.lose, v.sub, v.money, v.last2].join('|') + (v.dots ? v.dots.map(Number).join('') : '') + (v.rows ? v.rows.map(r => r.k + r.v).join(',') : '');
+  const nameOf = (v, size) => `longtun-huay-${kindOf(v) === 'check' ? v.num : kindOf(v)}${size === 'feed' ? '-feed' : ''}.png`;
+  function prepare(view, size = 'story') {
+    check(view); heightOf(size);
+    const key = keyOf(view, size);
     if (ready && ready.key === key) return ready.promise;
-    const e = ready = { key, name: `longtun-huay-${view.num}.png`, file: null, blob: null, retry: false };
+    const e = ready = { key, name: nameOf(view, size), file: null, blob: null, retry: false };
     e.promise = (async () => {
       if (document.fonts && document.fonts.ready) await document.fonts.ready; // only waits; loads no font
-      const blob = await toBlob(render(view));
+      const blob = await toBlob(render(view, size));
       e.blob = blob; e.file = typeof File === 'function' ? new File([blob], e.name, { type: 'image/png' }) : null;
       return e;
     })();
     e.promise.catch(() => { if (ready === e) ready = null; }); // a failed picture is made again on the next tap
     return e.promise;
   }
-  const isReady = view => !!(ready && ready.file && (!view || ready.key === keyOf(view)));
-  // The phone's share sheet when it takes files, else a download of longtun-huay-<num>.png.
+  const isReady = (view, size = 'story') => !!(ready && ready.file && (!view || ready.key === keyOf(view, size)));
+  // The phone's share sheet when it takes files, else a download of longtun-huay-<name>.png.
   // Resolves 'shared', 'cancelled', 'downloaded', 'retry' (the sheet refused once: tap again, and the next tap downloads), or 'again' (refused after a slow wait: the next tap tries the sheet again).
-  async function share(view) {
+  async function share(view, size = 'story') {
     check(view);
-    const wasReady = isReady(view), p = prepare(view);
+    const wasReady = isReady(view, size), p = prepare(view, size);
     let e = ready;
     if (!wasReady) e = await p; // not ready yet (a very quick tap): wait for it, the old slow way
     if (!e.retry && e.file && navigator.share && navigator.canShare && navigator.canShare({ files: [e.file] })) {
@@ -2337,11 +2491,13 @@ boot();
       }
     }
     e.retry = false;
+    saved = { blob: e.blob, name: e.name };
     download(e.blob, e.name);
     return 'downloaded';
   }
 
-  window.LHShare = { render, share, prepare, isReady };
+  let saved = null; // the picture the last 'downloaded' result saved, so the page can also show it on screen
+  window.LHShare = { render, share, prepare, isReady, saved: () => saved };
 }
 
 </script>
