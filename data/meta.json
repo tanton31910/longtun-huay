@@ -1,6 +1,6 @@
 {
- "data_version": "602a7a467198f331",
- "built_at": "2026-12-18T04:57:29+00:00",
+ "data_version": "7505a9a70c9659b2",
+ "built_at": "2026-12-27T05:59:00+00:00",
  "updated_at": "2026-12-17T16:46:08+00:00",
  "last_draw": "2026-12-17",
  "n_draws": 401,
@@ -23,7 +23,7 @@
    "2026-01-17"
   ],
   "main_mismatches": [],
-  "checked_at": "2026-12-18T04:57:04+00:00",
+  "checked_at": "2026-12-21T08:20:01+00:00",
   "duplicates": [
    {
     "date": "2010-05-02",
@@ -76,7 +76,7 @@
    "archive_matches_sheet": 0,
    "unclear": 0,
    "unreadable": 0,
-   "checked_at": "2026-12-18T04:57:04+00:00",
+   "checked_at": "2026-12-21T08:20:01+00:00",
    "last_date": "2026-12-17",
    "draws_all_match": 401,
    "tier_mismatches": [],

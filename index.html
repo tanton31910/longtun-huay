@@ -1169,7 +1169,7 @@ function shareView(r, v) {
   return {
     num: r.num, head: v.head, money: v.money, last2: v.last2, close: v.close,
     verdict: r.spend == null ? `ถูกรางวัล ${r.hits.length} ครั้ง` : netWords(r.spend, r.net),
-    question: `เลขประจำตัวคุณออกกี่ครั้งใน ${r.n} งวด`, url: SHARE_URL, n: r.n,
+    question: 'ซื้อเลขคุณทุกงวด จะได้คืนเท่าไร', url: SHARE_URL, n: r.n,
     cells: Array.from({ length: r.n }, (_, i) => { const h = byI.get(i); return { hit: !!h, big: !!h && h.prize >= 20000 }; }),
     colors: shareColors()
   };
@@ -1356,7 +1356,7 @@ function pageCompare() {
   const bar = $('.sharebar', sec);
   bar.innerHTML = '<button type="button" class="btn share">แชร์เป็นรูป</button>' + SHARE_EXTRA;
   ahead = bindShareBox(bar, $('.btn.share', bar), () => ({
-    kind: 'compare', head: plainText($('h1.find', sec), null, '\n'), sub: `ซื้อเดือนละ ${baht(2 * TICKET * curK)} บาท ครบ ${n} งวด (ราว 10 ปี)`,
+    kind: 'compare', head: plainText($('h1.find', sec), null, '\n'), sub: `ซื้อเดือนละ ${baht(2 * TICKET * curK)} บาท ครบ ${n} งวด` + (priced ? ` ราคาถึง ${thd(upto)}` : ''),
     rows: curRows.map(r => ({ k: r.k, v: r.v, cls: (r.cls || '').trim(), miss: r.miss || '' })),
     note: 'ตัวเลขเป็นบาท คือเงินที่มีตอนครบ 240 งวด ส่วนซื้อหวยคือเงินที่ผู้ซื้อจำลองครึ่งหนึ่งได้คืนไม่เกินนี้ ผลในอดีตไม่รับประกันอนาคต',
     close: 'งวดหน้าโอกาสเท่าเดิม', question: 'ถ้าเป็นคุณ จะเก็บเงินก้อนนี้ไว้ที่ไหน', url: SHARE_URL, n: D.draws.length, colors: shareColors()
@@ -2367,7 +2367,7 @@ boot();
     let y = para(ctx, view.head, X0, feed ? 414 : 466, { size: feed ? 38 : 40, lh: feed ? 50 : 56, max: feed ? 3 : 4, fam: 'disp', w: 500, color: c.ink });
     // the ticket sheet
     ctx.font = font(400, 28, 'body'); ctx.fillStyle = c.ink2;
-    ctx.fillText(`${view.n} งวด ช่องละงวด  ×  ถูกรางวัล`, X0, y + (feed ? 50 : 60));
+    ctx.fillText(`${view.n} งวด ช่องละงวด  ×  ถูกรางวัล` + (String(view.num).length === 6 ? ' รวมเลขหน้าและเลขท้าย' : ''), X0, y + (feed ? 50 : 60));
     // the grid takes what the two lines under it leave of the sheet
     const lh2 = feed ? 38 : 42, lhm = feed ? 40 : 44, hasMoney = !!String(view.money).trim();
     const count = (t, w, px, max) => { ctx.font = font(w, px, 'body'); return Math.min(lines(ctx, t, X1 - X0, max).length, max); };
@@ -2382,7 +2382,7 @@ boot();
   // Home: the headline number (how many of 100 buyers lose), the 100 dots as the page shows them, the money line.
   function drawHome(ctx, c, view, H) {
     const feed = H < 1920, lose = String(view.lose);
-    header(ctx, c, 'ซื้อหวยราว 10 ปี');
+    header(ctx, c, 'จำลองคนซื้อ 100 คน ราว 10 ปี');
     sheet(ctx, c, 150, H - 360);
     ctx.font = font(400, 32, 'body'); ctx.fillStyle = c.ink2; ctx.fillText(view.sub, X0, feed ? 214 : 232, X1 - X0);
     ctx.font = font(500, feed ? 40 : 46, 'disp'); ctx.fillStyle = c.ink; ctx.fillText(view.head, X0, feed ? 276 : 308, X1 - X0);
