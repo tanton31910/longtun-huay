@@ -379,7 +379,7 @@ nav.deepnav a.on { background: var(--cobalt); border-color: var(--cobalt); color
 /* ---------- bottom tabs: one colour, the open tab is white, taller, inked, with a short cobalt bar ---------- */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: calc(74px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; align-items: end;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: end;
   padding: 0 max(12px, calc(50% - 248px)) calc(12px + env(safe-area-inset-bottom));
   background: var(--paper);
 }
@@ -403,6 +403,39 @@ html.reduce .dots i, html.reduce [data-anim], html.reduce .btn:active { transfor
 html.reduce svg path { stroke-dashoffset: 0 !important; }
 
 .ask button:disabled { opacity: .45; }
+
+/* ---------- the ticket notebook (#book) ---------- */
+.bkform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bkform .wide { grid-column: 1 / -1; }
+.bkform label { display: block; font-size: 13px; color: var(--ink2); }
+.bkform input, .bkform select {
+  display: block; width: 100%; min-width: 0; height: 48px; margin-top: 2px; padding: 0 12px;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 6px; font-size: 18px; color: var(--ink);
+}
+.bkform select { font-size: 16px; }
+.bkform input:focus, .bkform select:focus { border-color: var(--cobalt); }
+.bkform .warn { margin: 0; }
+.bkm .t { align-items: baseline; margin-bottom: 2px; }
+.bkm h2 { font-size: 17px; }
+.bkm .t > b { font-size: 15px; }
+.bkm .paid { margin-top: 0; }
+.bkm .wait { color: var(--ink2); font-weight: 600; }
+.bkm ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.bkm li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+.bkm li > div { min-width: 0; }
+.bkm li p { font-size: 13.5px; line-height: 1.6; }
+.bkm li .no { font-size: 18px; margin-right: 6px; letter-spacing: .04em; }
+.bkm li .sub { color: var(--ink2); }
+.bkm li .hit { color: var(--teal); font-weight: 600; }
+.bkm .acts { display: flex; flex: none; }
+.bkm .acts button { min-width: 44px; min-height: 44px; padding: 0 6px; font-size: 14px; color: var(--cobalt); }
+.bkm .acts button[data-sure] { color: var(--red); font-weight: 600; }
+.bkminor { display: flex; justify-content: space-between; margin-top: 4px; }
+.bkminor button { min-height: 44px; font-size: 14px; color: var(--cobalt); }
+.bkminor #bkClear { color: var(--red); }
+a.btn.tobook { margin-top: 8px; background: var(--sheet); color: var(--ink); }
+[data-page=book] h1.find .mark { margin: 8px 0 0 2px; padding: 2px 18px; }
+.bkm .two { margin: 6px 0 0; }
 </style>
 <body data-app="longtun-huay">
 <header class="top">
@@ -458,6 +491,28 @@ html.reduce svg path { stroke-dashoffset: 0 !important; }
   <details class="how"><summary>ดูวิธีคิดของตัวเลขในหน้านี้</summary><p class="cap"></p></details>
   <p class="links"><a href="#deep/compare">เทียบอีกแบบ เลือกช่วงเวลาได้ ใช้ค่าคาดหวัง</a></p>
   <div class="sharebar"></div>
+</section>
+
+<section data-page="book" hidden>
+  <h1 class="find" data-anim>จดเลขที่ซื้อ<br>แล้วดูว่าได้หรือเสียเท่าไร</h1>
+  <div id="bkSum"></div>
+  <form class="sheet bkform" autocomplete="off" novalidate>
+    <label class="wide">เลขสลาก 6 หลัก <input name="num" class="num" inputmode="numeric" placeholder="เช่น 428663"></label>
+    <label>จำนวนใบ <input name="qty" class="num" inputmode="numeric"></label>
+    <label>จ่ายจริงรวม (บาท) <input name="paid" class="num" inputmode="decimal"></label>
+    <label class="wide">ซื้อไว้สำหรับงวด <select name="draw"></select></label>
+    <p class="warn wide" id="bkErr" role="alert" hidden></p>
+    <button type="submit" class="btn pri wide">จดลงสมุด</button>
+    <button type="button" class="btn wide" id="bkCancel" hidden>ยกเลิกการแก้</button>
+  </form>
+  <p class="hint" id="bkSaid" role="status"></p>
+  <div id="bkList"></div>
+  <p class="warn" id="bkWarn" hidden>เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ ปิดหน้าแล้วสมุดจะหาย</p>
+  <p class="fixed"><span class="dot"></span><span>สมุดนี้อยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน ล้างข้อมูลเบราว์เซอร์แล้วจะหาย</span></p>
+  <div id="bkTools" hidden>
+    <button type="button" class="btn" id="bkSave">บันทึกสำเนา (ไฟล์ตาราง)</button>
+    <p class="bkminor"><button type="button" id="bkCopy">คัดลอกเป็นข้อความ</button><button type="button" id="bkClear">ลบทั้งหมด</button></p>
+  </div>
 </section>
 
 <section data-page="deep" hidden>
@@ -592,6 +647,7 @@ html.reduce svg path { stroke-dashoffset: 0 !important; }
   <a href="#check">ส่องเลข</a>
   <a href="#spin">หมุน</a>
   <a href="#compare">เทียบ</a>
+  <a href="#book">สมุด</a>
 </nav>
 
 <script>
@@ -1209,6 +1265,7 @@ function renderCheck(r) {
     + `<p class="bubble"><span class="who">นักสถิติบอกว่า</span>${numsBold(v.head + ' ' + v.last2)}</p></div>`
     + `<p class="fixed"><span class="dot"></span><span>${FIXED_LINE}</span></p>`
     + `<button type="button" class="btn pri">แชร์ใบตรวจเลขนี้</button>` + SHARE_EXTRA
+    + (r.digits === 6 ? `<a class="btn tobook" href="#book=${esc(r.num)}">ซื้อเลขนี้แล้ว จดลงสมุด</a>` : '')
     + `<p class="links"><a href="#" role="button" aria-expanded="false" aria-controls="checkMore">ถูกอะไรบ้าง ดูทีละรางวัล</a><a href="#deep/method">วิธีคิดและตารางรางวัล</a></p>`
     + `<div id="checkMore" hidden>${checkMore(r)}</div>`;
   box.hidden = false;
@@ -1391,7 +1448,7 @@ function pageDeep(key) {
 }
 // Chart.js loads deferred and may land after a topic was drawn; an empty or blocked file still fires onload.
 document.addEventListener('chartjs-ready', () => { if (!chartOk()) return; chartDefaults(); repaintAll(); });
-const PAGES = { home: pageHome, check: pageCheck, spin: pageSpin, compare: pageCompare, deep: pageDeep };
+const PAGES = { home: pageHome, check: pageCheck, spin: pageSpin, compare: pageCompare, book: pageBook, deep: pageDeep };
 const booted = Object.create(null);
 const OLD_HASH = ['results', 'lab', 'money', 'game', 'method']; // old tab links still shared around; they now live under #deep
 function parseHash() {
@@ -1401,6 +1458,7 @@ function parseHash() {
   if (h === 'check' || h.startsWith('check=')) return { page: 'check', arg: h.slice(6) };
   if (h === 'deep' || h.startsWith('deep/')) return { page: 'deep', arg: h.slice(5) };
   if (h === 'spin' || h === 'compare') return { page: h, arg: '' };
+  if (h === 'book' || h.startsWith('book=')) return { page: 'book', arg: h.slice(5) };
   if (OLD_HASH.includes(h)) { location.replace('#deep/' + h); return { page: 'deep', arg: h }; }
   return { page: 'home', arg: '' };
 }
@@ -1414,6 +1472,7 @@ function route() {
   show(page);
   if (!booted[page]) { booted[page] = true; try { PAGES[page](arg); } finally { animate($(`main > section[data-page=${page}]`)); } }
   else if (page === 'check') pageCheck(arg);
+  else if (page === 'book') pageBook(arg);
   else if (page === 'deep' && typeof showDeep === 'function') showDeep(arg || 'results');
 }
 
@@ -2189,6 +2248,193 @@ function renderMethod() {
   </tbody></table></div></div>
   <div class="card"><h3>บรรณานุกรม</h3>${refs || '<p class="muted">กำลังตรวจรายการอ้างอิง</p>'}</div>
   <div class="card"><h3>ข้อจำกัดที่ควรรู้</h3><ul><li>ระบบข้อมูลของกองสลากมีผลย้อนหลังถึง ${D.draws.length ? thd(D.draws[0].d) : 'ไม่มี'} งวดก่อนหน้านั้นยังไม่ได้รวม</li><li>ก่อนมีเลขหน้า 3 ตัว แต่ละงวดมีเลขท้าย 3 ตัว 4 รางวัล ทุกการทดสอบนับตามจำนวนที่ออกจริงของงวดนั้น</li><li>ผลตอบแทนการลงทุนในอดีตไม่รับประกันอนาคต หุ้น ทอง และบิทคอยน์ขาดทุนได้</li>${splitMarketNote()}<li>แอปนี้ไม่ทำนายเลข ไม่ขายสลาก และไม่เกี่ยวกับหวยใต้ดิน</li></ul></div>`;
+}
+
+/* ================= book math ================= */
+// The reader's own ticket notebook (#book). One line = one 6-digit number bought for one draw:
+// { id, num, qty, paid (baht for the whole line), draw (ISO date of the draw it was bought for) }.
+// A draw moves a few days around holidays (1 Jan drawn on 30 Dec, 16 Jan on 17 Jan), so a line matches the
+// published draw within 4 days of its date; draws are never closer than that to each other.
+const bookDraw = (e, draws) => draws.find(d => Math.abs(days(d.d, e.draw)) <= 4) || null;
+// Prize money is the app's own reader (prizeInt) times the tickets held, less stamp duty; no prize table here.
+function bookRows(entries, draws) {
+  return entries.map(e => {
+    const dr = bookDraw(e, draws);
+    if (!dr) return { ...e, settled: false, date: e.draw, prize: 0, keys: [] };
+    return { ...e, settled: true, date: dr.d, prize: Math.round(prizeInt(+e.num, dr) * e.qty * NET), keys: prizeDetail(e.num, dr) };
+  });
+}
+// paid counts every baht spent; profit or loss compares won with settledPaid only, so a waiting draw is never a loss.
+function bookSum(rows) {
+  const done = rows.filter(r => r.settled), wait = rows.filter(r => !r.settled), add = (a, k) => a.reduce((s, r) => s + r[k], 0);
+  return { paid: add(rows, 'paid'), settledPaid: add(done, 'paid'), won: add(done, 'prize'), pendingPaid: add(wait, 'paid'), pendingDraws: new Set(wait.map(r => r.date)).size };
+}
+function bookTotals(rows) {
+  const by = new Map();
+  rows.forEach(r => { const ym = r.date.slice(0, 7); if (!by.has(ym)) by.set(ym, []); by.get(ym).push(r); });
+  const months = [...by.keys()].sort().reverse().map(ym => {
+    const list = by.get(ym).slice().reverse().sort((a, b) => b.date.localeCompare(a.date)); // newest draw, then newest line, first
+    return { ym, ...bookSum(list), rows: list };
+  });
+  return { ...bookSum(rows), months };
+}
+// The next two regular draw days (1st and 16th) still to come after the newest published draw.
+function bookSlots(last) {
+  const out = [], d = new Date(last.slice(0, 7) + '-01T00:00:00Z');
+  while (out.length < 2) {
+    for (const day of [1, 16]) {
+      d.setUTCDate(day);
+      const iso = d.toISOString().slice(0, 10);
+      if (out.length < 2 && days(last, iso) > 4) out.push(iso);
+    }
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+  }
+  return out;
+}
+const bookValid = e => !!e && typeof e === 'object' && /^\d{6}$/.test(e.num) && Number.isInteger(e.qty) && e.qty >= 1 && e.qty <= 999
+  && Number.isFinite(e.paid) && e.paid >= 0 && e.paid <= 1e7 && /^\d{4}-\d{2}-\d{2}$/.test(e.draw);
+const bookClean = raw => (Array.isArray(raw) ? raw.filter(bookValid) : []);
+// The copy the reader keeps: a CSV that opens in Excel or Google Sheets. ="012345" keeps the leading zero.
+function bookCsv(rows) {
+  const head = ['งวด', 'เลข', 'จำนวนใบ', 'จ่าย (บาท)', 'ผล', 'ได้คืนหลังหักอากรแสตมป์ (บาท)'];
+  const body = rows.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r =>
+    [r.date, `="${r.num}"`, r.qty, r.paid, !r.settled ? 'รอผล' : r.prize ? 'ถูก' : 'ไม่ถูก', r.settled ? r.prize : ''].join(','));
+  return '\uFEFF' + [head.join(','), ...body].join('\r\n');
+}
+
+/* ================= book page ================= */
+const BOOK_KEY = 'longtun-book:v1'; // its own key: the play-money game never touches the notebook
+let bookList = null, bookOk = true, bookEditing = null;
+function bookRead() {
+  let raw = null;
+  try { raw = localStorage.getItem(BOOK_KEY); } catch (e) { bookOk = false; return bookList || []; }
+  if (!raw) return [];
+  try { return bookClean(JSON.parse(raw)); }
+  catch (e) { try { localStorage.setItem(BOOK_KEY + ':unreadable', raw); } catch (_) { /* nothing to keep it in */ } return []; }
+}
+function bookWrite(list) {
+  bookList = list;
+  try { localStorage.setItem(BOOK_KEY, JSON.stringify(list)); bookOk = true; } catch (e) { bookOk = false; }
+}
+const bookMonth = ym => `${TH_M[+ym.slice(5) - 1]} ${+ym.slice(0, 4) + 543}`;
+const bookNet = t => { const d = Math.round(t.won - t.settledPaid); return d === 0 ? 'เท่าทุน' : `${d > 0 ? 'กำไร' : 'ขาดทุน'} ${baht(Math.abs(d))} บาท`; };
+const bookWaiting = t => (t.pendingDraws ? `รอผล ${t.pendingDraws} งวด เงิน ${baht(t.pendingPaid)} บาท ยังไม่นับ` : '');
+function bookBars(t, top) {
+  const w = x => Math.max(8, 7 + 186 * x / Math.max(top, 1));
+  const bar = (cls, k, v, seed) => `<div class="pbar ${cls}"><span class="k">${k}</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true">`
+    + (v ? `<path d="${pencilPath(7, 11, w(v), seed)}"/>` : '') + `</svg><span class="v num">${baht(v)}</span></div>`;
+  return bar('pay', 'จ่ายไป', t.settledPaid, 3) + bar('got', 'ได้คืน', t.won, 4);
+}
+function bookLine(r) {
+  const res = !r.settled ? '<span class="wait">รอผล</span>'
+    : r.prize ? `<span class="hit">ถูก <b class="num">${baht(r.prize)}</b> บาท (${prizeWords(r.keys)})</span>` : '<span>ไม่ถูก</span>';
+  return `<li data-id="${esc(r.id)}"><div><p><b class="num no">${esc(r.num)}</b> <span class="nowrap">${r.qty} ใบ จ่าย ${baht(r.paid)} บาท</span></p>`
+    + `<p class="sub"><span class="nowrap">งวด ${thd(r.date)}</span> ${res}</p></div>`
+    + `<div class="acts"><button type="button" data-act="edit" aria-label="แก้เลข ${esc(r.num)}">แก้</button><button type="button" data-act="del" aria-label="ลบเลข ${esc(r.num)}">ลบ</button></div></li>`;
+}
+function renderBook() {
+  const sec = $('section[data-page=book]'), t = bookTotals(bookRows(bookList, D.draws)), has = bookList.length > 0, done = t.months.some(m => m.rows.some(r => r.settled));
+  const ring = '<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20 C6 6 40 2 60 4 C88 6 98 14 92 26 C86 38 30 40 12 32 C2 27 4 14 20 8"/></svg>';
+  const net = Math.round(t.won - t.settledPaid);
+  $('h1', sec).innerHTML = !has ? 'จดเลขที่ซื้อ<br>แล้วดูว่าได้หรือเสียเท่าไร'
+    : !done ? `จ่ายไป <span class="nowrap"><b class="num">${baht(t.paid)}</b> บาท</span><br>ผลยังไม่ออก`
+    : net === 0 ? 'สมุดของคุณ<br><span class="mark">เท่าทุน' + ring + '</span>'
+    : `${net > 0 ? 'กำไร' : 'ขาดทุน'}สะสม<br><span class="mark"><b class="num">${baht(Math.abs(net))}</b> บาท${ring}</span>`;
+  const sum = $('#bkSum');
+  sum.innerHTML = done ? `<div class="sheet two">${bookBars(t, Math.max(t.settledPaid, t.won))}</div>`
+    + `<p class="hint">นับเฉพาะงวดที่ออกผลแล้ว เงินรางวัลหักอากรแสตมป์ 0.5%${t.pendingDraws ? `<br><b>${bookWaiting(t)}</b>` : ''}</p>` : '';
+  const top = Math.max(0, ...t.months.map(m => Math.max(m.settledPaid, m.won)));
+  $('#bkList').innerHTML = t.months.map(m => {
+    const any = m.rows.some(r => r.settled);
+    return `<div class="sheet bkm"><div class="t"><h2>${bookMonth(m.ym)}</h2><b>${any ? bookNet(m) : 'รอผล'}</b></div>`
+      + `<p class="paid">จ่ายรวม <b class="num">${baht(m.paid)}</b> บาท${any ? ` ได้คืน <b class="num">${baht(m.won)}</b> บาท` : ''}</p>`
+      + (any ? `<div class="two">${bookBars(m, top)}</div>` : '') + (m.pendingDraws && any ? `<p class="wait">${bookWaiting(m)}</p>` : '')
+      + `<ul>${m.rows.map(bookLine).join('')}</ul></div>`;
+  }).join('');
+  $('#bkTools').hidden = !has;
+  $('#bkWarn').hidden = bookOk;
+}
+function bookDrawOptions(extra) {
+  const slots = bookSlots(D.draws[D.draws.length - 1].d), past = D.draws.slice(-72).reverse().map(d => d.d);
+  const all = [...slots, ...past];
+  if (extra && !all.includes(extra)) all.push(extra);
+  return all.map(iso => `<option value="${iso}">${thd(iso)}${D.draws.some(d => d.d === iso) ? '' : ' (รอผล)'}</option>`).join('');
+}
+function pageBook(arg) {
+  const sec = $('section[data-page=book]'), form = $('form', sec), num = form.elements.num, qty = form.elements.qty, paid = form.elements.paid, draw = form.elements.draw;
+  const save = $('button[type=submit]', form), cancel = $('#bkCancel'), warn = $('#bkErr'), said = $('#bkSaid');
+  let typedPaid = false; // until the reader types a price, it follows the ticket count at 80 baht each
+  const reset = () => {
+    bookEditing = null; typedPaid = false; num.value = ''; qty.value = '1'; paid.value = String(TICKET);
+    draw.innerHTML = bookDrawOptions(); draw.selectedIndex = 0; save.textContent = 'จดลงสมุด'; cancel.hidden = true; warn.hidden = true;
+  };
+  const say = text => { said.textContent = text; };
+  if (!sec.dataset.bound) {
+    sec.dataset.bound = '1';
+    bookList = bookRead();
+    reset();
+    num.addEventListener('input', () => { num.value = thaiToArabic(num.value).replace(/\D/g, '').slice(0, 6); warn.hidden = true; });
+    qty.addEventListener('input', () => { qty.value = thaiToArabic(qty.value).replace(/\D/g, '').slice(0, 3); if (!typedPaid && +qty.value) paid.value = String(TICKET * +qty.value); });
+    paid.addEventListener('input', () => { paid.value = thaiToArabic(paid.value).replace(/[^\d.]/g, ''); typedPaid = true; });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const line = { id: bookEditing || `${Date.now().toString(36)}${randInts(1, 1e6)[0]}`, num: num.value, qty: Number(qty.value), paid: paid.value === '' ? NaN : Number(paid.value), draw: draw.value };
+      if (!bookValid(line)) {
+        warn.textContent = !/^\d{6}$/.test(line.num) ? 'ใส่เลขสลากให้ครบ 6 หลัก' : !(line.qty >= 1) ? 'ใส่จำนวนใบ ตั้งแต่ 1 ใบ' : 'ใส่เงินที่จ่ายจริงเป็นตัวเลข';
+        warn.hidden = false; return;
+      }
+      const list = bookRead(), at = list.findIndex(x => x.id === line.id), was = !!bookEditing;
+      if (at >= 0) list[at] = line; else list.push(line);
+      bookWrite(list); reset(); renderBook(); say(`${was ? 'แก้' : 'จด'}เลข ${line.num} แล้ว`);
+    });
+    cancel.addEventListener('click', () => { reset(); say(''); });
+    $('#bkList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const id = b.closest('li').dataset.id, list = bookRead(), line = list.find(x => x.id === id);
+      if (!line) { bookList = list; renderBook(); return; }
+      if (b.dataset.act === 'edit') {
+        const date = bookRows([line], D.draws)[0].date;
+        bookEditing = id; typedPaid = true; num.value = line.num; qty.value = String(line.qty); paid.value = String(line.paid);
+        draw.innerHTML = bookDrawOptions(date); draw.value = date; save.textContent = 'บันทึกการแก้'; cancel.hidden = false; warn.hidden = true; say('');
+        form.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        return;
+      }
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'ยืนยันลบ'; return; }
+      bookWrite(list.filter(x => x.id !== id)); if (bookEditing === id) reset(); renderBook(); say(`ลบเลข ${line.num} แล้ว`);
+    });
+    const clear = $('#bkClear'), disarm = () => { delete clear.dataset.sure; clear.textContent = 'ลบทั้งหมด'; };
+    clear.addEventListener('click', () => {
+      if (!clear.dataset.sure) { clear.dataset.sure = '1'; clear.textContent = 'กดอีกครั้ง ข้อมูลจะหายถาวร'; return; }
+      disarm(); bookWrite([]); reset(); renderBook(); say('ลบสมุดทั้งหมดแล้ว');
+    });
+    clear.addEventListener('blur', disarm);
+    // A claude.ai preview frame refuses <a download>; there the file goes through its downloads capability.
+    // The public site has no window.claude and takes the plain link. Asked for early so the tap stays a tap.
+    const viewer = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : null;
+    $('#bkSave').addEventListener('click', async () => {
+      const file = new Blob([bookCsv(bookRows(bookList, D.draws))], { type: 'text/csv;charset=utf-8' }), filename = `lotto-book-${bkkToday()}.csv`;
+      const dl = viewer && await viewer;
+      if (dl) {
+        try { await dl.save({ filename, data: file }); say('บันทึกไฟล์แล้ว'); }
+        catch (e) { say('ยังไม่ได้บันทึกไฟล์ ลองอีกครั้ง หรือกด คัดลอกเป็นข้อความ'); }
+        return;
+      }
+      const a = document.createElement('a'), url = URL.createObjectURL(file);
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      say('สั่งบันทึกไฟล์แล้ว ถ้าไม่เห็นไฟล์ ให้กด คัดลอกเป็นข้อความ');
+    });
+    $('#bkCopy').addEventListener('click', () => {
+      const text = bookCsv(bookRows(bookList, D.draws)).slice(1).replace(/="(\d{6})"/g, '$1');
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard')))
+        .then(() => say('คัดลอกแล้ว นำไปวางในโน้ตหรือแชตของคุณได้'), () => say('เบราว์เซอร์นี้คัดลอกให้ไม่ได้'));
+    });
+    window.addEventListener('storage', e => { if (e.key === BOOK_KEY) { bookList = bookRead(); renderBook(); } });
+  }
+  say('');
+  try { arg = decodeURIComponent(arg ?? ''); } catch (_) { arg = ''; }
+  if (/^\d{6}$/.test(arg)) { reset(); num.value = arg; history.replaceState(null, '', '#book'); }
+  renderBook();
 }
 
 /* ================= boot ================= */
