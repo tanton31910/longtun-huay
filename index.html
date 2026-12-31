@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ลงทุนหวย</title>
+<meta name="claude:search" content="ลงทุนหวย แอปเรียนรู้เรื่องสลากกินแบ่งรัฐบาลจากผลรางวัลย้อนหลัง ส่องเลขว่าถ้าซื้อทุกงวดจะจ่ายและได้คืนเท่าไร หมุนเลขหกหลักจากเครื่องออกเลขจำลองหกโถ และเทียบเงินก้อนเดียวกันกับทางเลือกอื่น หน้าตาแบบสมุดกราฟสีขาวน้ำเงิน มีเวทีออกเลขสีกรมท่าและทอง">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap">
@@ -157,7 +158,7 @@ svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-w
 #picview img { display: block; width: auto; max-width: 100%; max-height: 68vh; margin: 0 auto 10px; border: 1px solid var(--line); border-radius: 6px; }
 #picview p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 .urlfield { display: block; width: 100%; margin: 8px 0 0; padding: 10px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; font-size: 14px; color: var(--ink); }
-[data-page=spin] .btn.pri { margin-bottom: 14px; } /* air between the button and the result card under it */
+[data-page=spin] h1.find { font-size: 24px; } /* one line, so the whole stage shows on the first screen of a phone */
 /* a quick double tap on anything tappable must not zoom the page */
 a, button, summary, select, label, [role=button], .chip, .btn, .sz, .copylink, .dots, .g400 i.h, h1.find, .sheet.bars { touch-action: manipulation; }
 /* one short message above the tab bar */
@@ -245,9 +246,153 @@ a.back::before { content: "‹"; font-family: var(--disp), var(--thai); font-siz
 .fixed b { color: var(--ink); }
 .fixed .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--cobalt); }
 
-/* ---------- spin: six number slots ---------- */
-.slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0; }
-.slots .slot { display: block; height: 68px; overflow: hidden; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; text-align: center; font-family: var(--disp), var(--thai); font-weight: 600; font-size: 40px; line-height: 66px; font-variant-numeric: tabular-nums; color: var(--cobalt); }
+/* ---------- the draw stage (the หมุน tab and the สุ่มเทียบสถิติ room) ----------
+   The one dark block in the notebook: a draw studio at night. The draw is the show; the paper around it is the record.
+   Six glass jars with ten balls each are drawn on canvas by app.js. A ball that comes out is held up, falls into the
+   rail, and a finished number goes to its place on the board. The board is also where a prize is chosen.
+   Gold #F2C14E is the stage light and the main button, ivory #F7EFD8 is a ball, navy #0B1026 is the room.
+   Cobalt stays off the stage: on paper it is the reader's colour. */
+.stage {
+  --night: #0B1026; --gold: #F2C14E; --gold2: #B8862B; --ivory: #F7EFD8; --onnight: #F4F1E8; --dim: #AEB5DB; --ballink: #171C3A;
+  --sock: 46px; --sockbig: 54px; --jar: 88px;
+  position: relative; isolation: isolate; overflow: hidden; margin: 12px 0 14px; padding: 8px 18px 10px; border-radius: 6px;
+  background: radial-gradient(110% 60% at 50% 0%, rgba(242, 193, 78, .17), transparent 64%), linear-gradient(180deg, #141B3F, var(--night));
+  color: var(--onnight);
+}
+.stage::before, .stage::after { /* curtain edges */
+  content: ""; position: absolute; top: 0; bottom: 0; width: 9px; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #5E1822 0 4px, #7A1F2A 4px 7px, #5E1822 7px 9px);
+}
+.stage::before { left: 0; border-right: 1px solid rgba(0, 0, 0, .45); }
+.stage::after { right: 0; border-left: 1px solid rgba(0, 0, 0, .45); }
+.stage ::selection { background: rgba(242, 193, 78, .35); color: #FFFFFF; }
+.stage :focus-visible { outline-color: var(--gold); }
+/* two lines of words: what is being drawn (or the number that is out), and one line about it */
+.stage .stage-say { min-height: 27px; margin: 0; font-size: 15px; line-height: 27px; font-weight: 600; color: var(--onnight); text-align: center; }
+.stage-say b { font-family: var(--disp), var(--thai); font-weight: 500; font-size: 17px; color: var(--gold); }
+.stage-say b.num { font-weight: 600; font-size: 19px; letter-spacing: .06em; }
+.stage .stage-note { min-height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: var(--dim); text-align: center; }
+.stage .stage-live { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jars { display: grid; grid-template-columns: repeat(3, minmax(0, var(--jar))); justify-content: center; gap: 2px 16px; margin: 4px 0 6px; }
+.jar { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: center; -webkit-tap-highlight-color: transparent; }
+.jar canvas { display: block; width: 100%; aspect-ratio: 1; transition: transform .24s var(--ease); }
+.jar.live canvas { transform: scale(1.06); }
+.jar.rest canvas { transform: scale(.9); } /* a jar that gives no ball for this prize stands back, in the dark */
+.jar .pos { display: inline-block; padding: 0 9px; white-space: nowrap; border: 1px solid transparent; border-radius: 999px; font-size: 13px; line-height: 1.45; color: var(--dim); }
+.jar.rest .pos { color: #8088B8; }
+.jar:enabled { cursor: pointer; }
+.jar:enabled .pos { border-color: var(--gold2); color: var(--gold); } /* by hand: the place name turns into a stop button */
+/* the rail: a groove that holds the balls of one number in reading order; its room is fixed, so nothing below it moves */
+.stage .rail { display: grid; place-items: center; height: calc(var(--sockbig) + 14px); margin: 0 0 8px; }
+.stage .slots {
+  display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, var(--sock))); justify-content: center; gap: 6px;
+  width: fit-content; max-width: 100%; padding: 7px 8px; border-radius: 999px;
+  background: rgba(4, 7, 22, .62); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06);
+}
+.stage .slots[data-n="2"], .stage .slots[data-n="3"] { grid-template-columns: repeat(var(--n), minmax(0, var(--sockbig))); } /* a short number gets bigger balls */
+.stage .slot { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(242, 193, 78, .34); font-size: 25px; line-height: 1; color: var(--ballink); }
+.stage .slot[hidden] { display: none; }
+.stage .slots[data-n="2"] .slot, .stage .slots[data-n="3"] .slot { font-size: 30px; }
+.stage .slot.in, .stage .fly { border: 0; background: radial-gradient(circle at 35% 30%, #FFFFFF, var(--ivory) 46%, #D8C28C); box-shadow: 0 0 0 1.5px var(--gold2), 0 5px 12px rgba(0, 0, 0, .45); }
+.stage .slot.land { animation: ball-land .32s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes ball-land { from { transform: translateY(-7px) scale(.94, 1.05); } 55% { transform: translateY(1.5px) scale(1.04, .95); } to { transform: none; } }
+.stage .slots.done .slot { animation: ball-shine .7s var(--ease) calc(var(--i, 0) * 45ms) both; }
+@keyframes ball-shine { 35% { box-shadow: 0 0 0 3px var(--gold), 0 6px 18px rgba(242, 193, 78, .5); } }
+.stage .fly { position: absolute; left: 0; top: 0; z-index: 2; display: grid; place-items: center; border-radius: 50%; pointer-events: none; font-size: 25px; line-height: 1; color: var(--ballink); transform-origin: 50% 50%; will-change: transform; }
+.stage .btn.pri { display: block; width: 100%; min-height: 52px; margin: 0; padding: 10px 0; background: var(--gold); border-color: var(--gold); color: #1A1606; font-size: 18px; }
+@media (hover: hover) { .stage .btn.pri:hover { background: #FFD06A; border-color: #FFD06A; } }
+/* the board: one simulated round. Each prize is a button; its numbers stay until the round is drawn again */
+.stage-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; }
+.stage-tile {
+  display: grid; align-content: center; justify-items: center; min-height: 54px; padding: 4px 4px 5px;
+  border: 1px solid #2E3A78; border-radius: 6px; background: rgba(4, 7, 22, .45); color: var(--onnight); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.stage-tile[data-prize=first] { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: 46px; padding: 3px 16px; }
+.stage-tile .tname { font-size: 13px; line-height: 1.45; color: var(--dim); white-space: nowrap; }
+.stage-tile .tval { display: flex; justify-content: center; font-size: min(18px, 4.6vw); line-height: 1.3; } /* two three-digit numbers side by side fit a 360px phone */
+.stage-tile .tval b + b { margin-left: 7px; } /* not a flex gap: Safari before 14.1 would run 427 and 596 together as one number */
+.stage-tile .tval b { position: relative; letter-spacing: .03em; color: var(--onnight); transition: opacity .2s linear; }
+.stage-tile[data-prize=first] .tval { font-size: 24px; }
+.stage-tile[data-prize=first] .tval b { letter-spacing: .1em; color: var(--gold); }
+.stage-tile .tval b.empty { color: rgba(174, 181, 219, .55); }
+.stage-tile[data-prize=first] .tval b.empty { color: rgba(242, 193, 78, .6); }
+.stage-tile .tval b.old { opacity: .62; } /* a number being drawn again waits, dimmed but readable, for the new one */
+.stage-tile.now { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.stage-tile .tval b.fresh::after { content: ""; position: absolute; top: -2px; right: -4px; bottom: -2px; left: -4px; border: 2px solid var(--gold); border-radius: 6px; pointer-events: none; animation: tile-ring 1.2s ease-out both; }
+@keyframes tile-ring { from { opacity: 1; transform: scale(1.15); } 25% { transform: none; } to { opacity: 0; } }
+.stage[data-state=drawing] .stage-tile { cursor: default; }
+@media (hover: hover) { .stage[data-state=idle] .stage-tile:hover { border-color: var(--gold2); } }
+.stage-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.stage .seg { display: inline-flex; padding: 1px; border: 1px solid #2E3A78; border-radius: 6px; background: rgba(4, 7, 22, .4); }
+.stage .seg button, .stage .snd { min-width: 48px; min-height: 44px; padding: 4px 11px; border: 0; border-radius: 4px; background: transparent; color: var(--dim); font: 400 13.5px/1.5 var(--body), var(--thai); cursor: pointer; white-space: nowrap; }
+.stage .seg button[aria-pressed=true] { background: #222C63; color: var(--onnight); box-shadow: inset 0 0 0 1px var(--gold2); }
+.stage .snd { border: 1px solid #2E3A78; border-radius: 6px; }
+.stage .stage-less { display: none; align-self: center; margin: 0; max-width: 15em; font-size: 13px; line-height: 1.5; color: var(--dim); text-align: left; }
+html.reduce .stage .seg { display: none; } /* nothing moves, so there is no pace to choose */
+html.reduce .stage .stage-less { display: block; }
+.stage .snd[aria-pressed=true] { color: var(--gold); border-color: var(--gold2); }
+/* a short screen: smaller jars keep the whole stage in view. svh is the height with the browser's bars showing, so the
+   jars do not change size when the bars slide away. 518 = tab bar 74 + 8 above and below + all of the stage but its jars */
+@supports (height: 1svh) { .stage { --jar: clamp(62px, calc((100svh - 518px) / 2), 88px); } }
+@supports not (height: 1svh) { @media (max-height: 700px) { .stage { --jar: 74px; } } }
+/* a very narrow screen: the note keeps room for two lines and the names stay on one, so nothing under them moves */
+@media (max-width: 349px) {
+  .stage { padding-left: 12px; padding-right: 12px; }
+  .stage .stage-note { min-height: 40px; }
+  .jars { column-gap: 10px; }
+  .jar .pos { padding: 0 4px; }
+  .stage-board { gap: 4px; }
+  .stage-tile { padding: 4px 1px 5px; }
+}
+/* Safari before 15 has no aspect-ratio: the sockets get their height from the width they have, so the balls stay round */
+@supports not (aspect-ratio: 1) {
+  .stage .slot { height: min(var(--sock), calc((100vw - 130px) / 6)); }
+  .stage .slots[data-n="2"] .slot, .stage .slots[data-n="3"] .slot { height: var(--sockbig); }
+}
+/* a wide screen: the stage steps out of the text column; jars and rail on the left, the button, the board and the options on the right */
+@media (min-width: 1000px) {
+  .stage {
+    --sock: 54px; --sockbig: 66px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 34px; align-items: center;
+    margin-left: calc(50% - 440px); margin-right: calc(50% - 440px); padding: 18px 44px 20px;
+  }
+  .stage::before, .stage::after { width: 18px; background-size: 18px 100%; background-image: repeating-linear-gradient(90deg, #5E1822 0 8px, #7A1F2A 8px 14px, #5E1822 14px 18px); }
+  .stage .stage-say, .stage .stage-note, .jars, .stage .rail { grid-column: 1; }
+  .stage-side { grid-column: 2; grid-row: 1 / span 4; }
+  .stage { --jar: 124px; }
+  .jars { gap: 4px 26px; margin: 8px 0; }
+  .stage .rail { margin-bottom: 0; }
+  .stage .slot { font-size: 29px; }
+  .stage .slots[data-n="2"] .slot, .stage .slots[data-n="3"] .slot { font-size: 36px; }
+  .stage-board { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 12px 0 0; }
+  .stage-tile, .stage-tile[data-prize=first] { grid-column: auto; grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: 50px; padding: 3px 16px; }
+  .stage-tile[data-prize=first] { min-height: 58px; }
+  .stage-tile .tval { font-size: 20px; }
+  .stage-tile[data-prize=first] .tval { font-size: 27px; }
+  .stage-opts { margin-top: 12px; }
+}
+/* a phone held sideways: six jars in one row and the rail on the left; the button, the board and the options on the right */
+@media (min-width: 640px) and (max-width: 999px) and (max-height: 480px) {
+  .stage {
+    --jar: 64px; --sock: 40px; --sockbig: 46px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 264px; column-gap: 20px; align-items: center;
+    margin-left: calc(50% - 50vw + 20px); margin-right: calc(50% - 50vw + 20px); padding: 6px 22px 8px;
+  }
+  .stage .stage-say, .stage .stage-note, .jars, .stage .rail { grid-column: 1; }
+  .stage-side { grid-column: 2; grid-row: 1 / span 4; }
+  .jars { grid-template-columns: repeat(6, minmax(0, var(--jar))); gap: 2px 8px; }
+  .stage .rail { margin-bottom: 0; }
+  .stage .slot { font-size: 22px; }
+  .stage .slots[data-n="2"] .slot, .stage .slots[data-n="3"] .slot { font-size: 25px; }
+  .jar .pos { padding: 0 2px; }
+}
+@media (min-width: 640px) and (max-width: 739px) and (max-height: 480px) { /* the narrowest of them: the names under the jars need the room */
+  .stage { padding-left: 14px; padding-right: 14px; column-gap: 16px; }
+  .jars { column-gap: 12px; }
+  .jar .pos { padding: 0; }
+}
+.sheet.fact.wait, #spinFacts.wait { opacity: .6; transition: opacity .2s linear; } /* the cards still show the last number while a new one is being drawn */
 
 /* ---------- prize table (checker layer 2) ---------- */
 table.prizes { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -343,30 +488,10 @@ nav.deepnav a.on { background: var(--cobalt); border-color: var(--cobalt); color
 [data-page=deep] .heat div { padding: 5px 0; text-align: center; border-radius: 3px; font-variant-numeric: tabular-nums; }
 [data-page=deep] .heat .h { background: none; color: var(--ink2); font-weight: 600; }
 
-/* spin: the drum machine on cobalt, digits on white */
-[data-page=deep] .machine { padding: 14px 12px 16px; background: var(--cobalt); color: #FFFFFF; border-radius: 6px; }
-[data-page=deep] .machine .chip { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, .5); }
-[data-page=deep] .machine .chip[aria-pressed=true] { background: var(--sheet); color: var(--cobalt); border-color: var(--sheet); }
-[data-page=deep] .machine .btn.gold { background: var(--sheet); color: var(--cobalt); border-color: var(--sheet); font-size: 18px; padding: 10px 32px; }
-[data-page=deep] .machine .small { opacity: .85; }
-[data-page=deep] .drums { display: grid; gap: 6px; margin: 6px auto 0; }
-[data-page=deep] .drum { display: grid; justify-items: center; gap: 6px; }
-[data-page=deep] .drum svg { width: 100%; height: auto; max-width: 120px; overflow: visible; }
-[data-page=deep] .drum .lab { font-size: 12px; opacity: .85; white-space: nowrap; }
-[data-page=deep] .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
-[data-page=deep] .tray .slot { display: grid; place-items: center; width: 44px; height: 56px; border-radius: 6px; background: rgba(255, 255, 255, .12); font: 600 30px var(--disp), var(--thai); font-variant-numeric: tabular-nums; }
-[data-page=deep] .tray .slot.on { background: var(--sheet); color: var(--cobalt); animation: deep-pop .35s var(--ease); }
-[data-page=deep] .spin .balls { transform-origin: 50px 50px; animation: deep-whirl .5s linear infinite; }
-[data-page=deep] .spinbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 16px; }
-[data-page=deep] .multi { display: grid; gap: 10px; margin-top: 12px; }
-[data-page=deep] .multi .line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-[data-page=deep] .multi .tag { width: 100%; font-size: 13px; text-align: center; opacity: .9; }
-[data-page=deep] .multi .digits { padding: 2px 12px; background: rgba(255, 255, 255, .12); border-radius: 6px; font: 600 26px var(--disp), var(--thai); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+/* spin: the cards under the draw stage */
 [data-page=deep] .facts { display: grid; gap: 10px; margin: 14px 0 12px; }
 [data-page=deep] .fact h4 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--ink2); }
 [data-page=deep] .fact .v { font: 600 26px/1.15 var(--disp), var(--thai); font-variant-numeric: tabular-nums; }
-@keyframes deep-pop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@keyframes deep-whirl { to { transform: rotate(360deg); } }
 
 /* game: quiz answers and badges */
 [data-page=deep] .quiz .opt { display: block; width: 100%; min-height: 44px; margin: 6px 0; padding: 10px 12px; text-align: left; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
@@ -474,10 +599,9 @@ a.btn.tobook { margin-top: 8px; background: var(--sheet); color: var(--ink); }
 </section>
 
 <section data-page="spin" hidden>
-  <h1 class="find" data-anim>หมุนได้เลขไหน<br>โอกาสก็เท่ากัน</h1>
-  <div class="slots" role="img" aria-label="เลขที่หมุนได้"><b class="slot num" data-count>?</b><b class="slot num" data-count>?</b><b class="slot num" data-count>?</b><b class="slot num" data-count>?</b><b class="slot num" data-count>?</b><b class="slot num" data-count>?</b></div>
-  <button type="button" class="btn pri">หมุนอีก</button>
-  <div class="sheet fact" data-anim aria-live="polite"></div>
+  <h1 class="find" data-anim>หมุนได้เลขไหน <span class="nowrap">โอกาสก็เท่ากัน</span></h1>
+  <div class="stage"></div>
+  <div class="sheet fact" data-anim></div>
   <p class="links"><a href="#check">ส่องเลขนี้</a></p>
   <p class="fixed"><span class="dot"></span><span>งวดหน้าโอกาสเท่าเดิม</span></p>
 </section>
@@ -529,25 +653,11 @@ a.btn.tobook { margin-top: 8px; background: var(--sheet); color: var(--ink); }
   </nav>
 <!-- SPIN -->
 <div data-deep="spin" hidden>
-  <div class="machine">
-    <div class="chips" role="group" aria-label="แบบการหมุน" id="modeChips">
-      <button class="chip" data-mode="first" aria-pressed="true">รางวัลที่ 1</button>
-      <button class="chip" data-mode="front3" aria-pressed="false">เลขหน้า 3 ตัว</button>
-      <button class="chip" data-mode="last3" aria-pressed="false">เลขท้าย 3 ตัว</button>
-      <button class="chip" data-mode="last2" aria-pressed="false">เลขท้าย 2 ตัว</button>
-      <button class="chip" data-mode="full" aria-pressed="false">ออกครบทั้งงวด</button>
-    </div>
-    <div class="drums" id="drums"></div>
-    <div class="tray" id="tray"></div>
-    <div class="multi" id="multi" hidden></div>
-    <div class="spinbar">
-      <button class="btn gold" id="spinBtn">หมุน</button>
-      <span class="small" id="spinNote">เลขถูกสุ่มด้วยเครื่องสุ่มของเบราว์เซอร์ (crypto.getRandomValues) ทุกครั้งที่กด ไม่มีเลขตั้งไว้ล่วงหน้า</span>
-    </div>
-  </div>
+  <div class="stage"></div>
+  <p class="note" id="spinNote">เลขทุกหลักถูกสุ่มด้วยเครื่องสุ่มของเบราว์เซอร์ (crypto.getRandomValues) ตอนที่กด ก่อนโถเริ่มหมุน ไม่มีเลขตั้งไว้ล่วงหน้า จะกดหยุดเร็วหรือช้า เลขที่ออกก็เป็นเลขเดิม เวทีนี้จำลอง 4 รางวัล คือรางวัลที่ 1 เลขหน้า 3 ตัว เลขท้าย 3 ตัว และเลขท้าย 2 ตัว ส่วนรางวัลที่ 2 ถึง 5 และรางวัลข้างเคียงไม่ได้จำลอง</p>
   <div id="spinOut">
     <div class="facts" id="spinFacts">
-      <div class="fact"><h4>กดหมุนเพื่อเริ่ม</h4><p class="muted small">ระบบจะบอกโอกาสถูก และเลขนี้เคยออกในงวดจริงกี่ครั้ง</p></div>
+      <div class="fact"><h4>แตะรางวัลบนเวทีเพื่อเริ่ม</h4><p class="muted small">ระบบจะบอกโอกาสถูก และเลขนี้เคยออกในงวดจริงกี่ครั้ง</p></div>
     </div>
   </div>
   <div class="grid2" style="margin-top:18px">
@@ -1328,35 +1438,469 @@ function pageCheck(num) {
   if (v && D.draws.length) { checkShown = v; hint.hidden = true; renderCheck(checkNumber(v)); }
   else { checkShown = null; hint.hidden = false; box.hidden = true; box.innerHTML = ''; lenHint.hidden = !num.trim() || !!v; }
 }
-/* #spin: six slots that stop one by one on a number drawn before they move */
+/* The draw stage, used by the หมุน tab and by the สุ่มเทียบสถิติ room. Six glass jars hold ten numbered balls each.
+   A number is drawn before anything moves; then one ball leaves each jar the prize needs, left to right, and falls
+   into the rail under the jars. A jar is the unit circle: positions and speeds are in jar radii, so the same numbers
+   work at every canvas size. */
+const JAR_R = 0.19, JAR_WALL = 0.93;
+const jarSprites = new Map(); // ball pictures by radius in device pixels; cleared when the number font arrives
+function ballSprites(r) {
+  const key = Math.round(r * 10);
+  if (jarSprites.has(key)) return jarSprites.get(key);
+  const size = Math.ceil(r * 2 + 4), mid = size / 2, set = [];
+  for (let d = 0; d < 10; d++) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = size;
+    const c = cv.getContext('2d'), g = c.createRadialGradient(mid - r * 0.35, mid - r * 0.4, r * 0.1, mid, mid, r);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#E4D2A2');
+    c.beginPath(); c.arc(mid, mid, r, 0, 6.2832); c.fillStyle = g; c.fill();
+    c.lineWidth = Math.max(1, r * 0.1); c.strokeStyle = '#9C7424'; c.stroke();
+    c.fillStyle = '#171C3A'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `600 ${Math.round(r * 1.25)}px Mitr, "Noto Sans Thai", sans-serif`;
+    c.fillText(String(d), mid, mid + r * 0.08);
+    set.push(cv);
+  }
+  jarSprites.set(key, set);
+  return set;
+}
+class Jar {
+  constructor(host) { this.cv = $('canvas', host); this.ctx = this.cv.getContext('2d'); this.px = 0; this.rest = false; this.fill(); this.fit(); }
+  fill() { // ten balls dropped in loosely; gravity stacks them
+    this.balls = Array.from({ length: 10 }, (_, d) => {
+      const a = Math.random() * 6.2832, r = Math.random() * 0.55;
+      return { d, x: Math.cos(a) * r, y: 0.25 + Math.sin(a) * r * 0.5, vx: 0, vy: 0, a: 0 };
+    });
+    this.spin = false; this.hot = false; this.calm = 0; this.glow = 0; this.knock = 0;
+  }
+  refill() { // a ball that left comes back in from the top: every number is drawn from all ten balls
+    const have = new Set(this.balls.map(b => b.d));
+    for (let d = 0; d < 10; d++) if (!have.has(d)) { this.balls.push({ d, x: (Math.random() - 0.5) * 0.5, y: -0.6, vx: 0, vy: 0.8, a: 0 }); this.calm = 0; }
+  }
+  fit() {
+    const w = this.cv.clientWidth || 96, px = Math.round(w * Math.min(2.5, window.devicePixelRatio || 1));
+    if (px !== this.px) { this.px = px; this.cv.width = this.cv.height = px; }
+  }
+  step(dt) {
+    const lim = JAR_WALL - JAR_R, bs = this.balls;
+    for (const b of bs) {
+      if (this.spin) { // a swirl around the middle plus a random shove, like air blown into the jar
+        b.vx += (-b.y * 16 + (Math.random() - 0.5) * 40) * dt;
+        b.vy += (b.x * 16 + (Math.random() - 0.5) * 40) * dt + 1.2 * dt;
+        b.vx *= 1 - 0.3 * dt; b.vy *= 1 - 0.3 * dt;
+        b.a += b.vx * 5 * dt;
+      } else { // the air is off: the balls fall, lose speed and turn face up again
+        b.vy += 5 * dt; b.vx *= 1 - 2.2 * dt; b.vy *= 1 - 1.2 * dt;
+        b.a = Math.atan2(Math.sin(b.a), Math.cos(b.a)) * Math.max(0, 1 - 5 * dt);
+      }
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > 4.2) { b.vx *= 4.2 / sp; b.vy *= 4.2 / sp; }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      const dist = Math.hypot(b.x, b.y);
+      if (dist > lim) {
+        const nx = b.x / dist, ny = b.y / dist, vn = b.vx * nx + b.vy * ny;
+        b.x = nx * lim; b.y = ny * lim;
+        if (vn > 0) { b.vx -= 1.65 * vn * nx; b.vy -= 1.65 * vn * ny; if (vn > 1.4) this.knock += vn; }
+      }
+    }
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i], c = bs[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy);
+      if (d > 0 && d < JAR_R * 2) {
+        const nx = dx / d, ny = dy / d, push = (JAR_R * 2 - d) / 2;
+        a.x -= nx * push; a.y -= ny * push; c.x += nx * push; c.y += ny * push;
+        const k = ((a.vx - c.vx) * nx + (a.vy - c.vy) * ny) * 0.9;
+        if (k > 0) { a.vx -= k * nx; a.vy -= k * ny; c.vx += k * nx; c.vy += k * ny; }
+      }
+    }
+    this.calm = this.spin ? 0 : this.calm + dt;
+    this.glow = Math.max(0, this.glow - 2.2 * dt);
+  }
+  settle() { for (let i = 0; i < 360; i++) this.step(1 / 120); } // three seconds of falling, for the still picture
+  draw() {
+    const c = this.ctx, px = this.px, s = px / 2, P = v => (v + 1) * s;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, px);
+    const glass = c.createRadialGradient(P(-0.3), P(-0.42), s * 0.08, s, s, s);
+    glass.addColorStop(0, this.rest ? 'rgba(96,116,190,.16)' : 'rgba(140,168,255,.30)'); glass.addColorStop(1, 'rgba(12,19,60,.80)');
+    c.beginPath(); c.arc(s, s, s * 0.95, 0, 6.2832); c.fillStyle = glass; c.fill();
+    const sp = ballSprites(JAR_R * s), half = sp[0].width / 2;
+    c.globalAlpha = this.rest ? 0.3 : 1; // a jar that gives no ball for this prize stands in the dark
+    for (const b of this.balls) {
+      c.setTransform(1, 0, 0, 1, P(b.x), P(b.y));
+      if (b.a) c.rotate(b.a);
+      c.drawImage(sp[b.d], -half, -half);
+    }
+    c.globalAlpha = 1;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.beginPath(); c.arc(s, s, s * 0.95, 0, 6.2832); // the rim is drawn over the balls: they are behind the glass
+    const lit = this.hot || this.glow > 0.04; // bright rim: the jar that gives the next ball, or the one that just did
+    c.lineWidth = s * (0.05 + 0.035 * this.glow + (this.hot ? 0.014 : 0)); c.strokeStyle = this.rest ? '#4B4124' : lit ? '#F2C14E' : '#B8862B'; c.stroke();
+    c.beginPath(); c.ellipse(P(-0.38), P(-0.52), s * 0.3, s * 0.11, -0.6, 0, 6.2832);
+    c.fillStyle = this.rest ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.13)'; c.fill();
+  }
+  take(d) { // the ball numbered d leaves; returns where it was on the page, for its trip to the rail
+    const i = this.balls.findIndex(b => b.d === d), b = i < 0 ? { x: 0, y: 0 } : this.balls[i], r = this.cv.getBoundingClientRect();
+    if (i >= 0) this.balls.splice(i, 1);
+    this.spin = false; this.hot = false; this.calm = 0; this.glow = 1;
+    return { x: r.left + (b.x + 1) / 2 * r.width, y: r.top + (b.y + 1) / 2 * r.height, r: JAR_R * r.width / 2 };
+  }
+}
+/* Sound for the draw machine, shared by both rooms: off until asked for; every tone is made here, there is no audio file. */
+let drawAC = null, drawHiss = null, drawTick = 0;
+function drawAudio() {
+  if (!S.sound) return null;
+  try {
+    if (!drawAC) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; drawAC = new AC(); }
+    if (drawAC.state === 'suspended') { const r = drawAC.resume(); if (r && r.catch) r.catch(() => {}); } // a browser may refuse sound before the first tap: stay silent
+  } catch (e) { return null; }
+  return drawAC;
+}
+function drawTone(hz, dur = 0.1, type = 'triangle', vol = 0.07, wait = 0) { // wait: seconds from now
+  const a = drawAudio(); if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + wait;
+    o.type = type; o.frequency.value = hz;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* no sound on this device */ }
+}
+function drawRattle(force) { // a ball knocking on glass: 25 ms of filtered noise, at most 16 a second
+  const a = drawAudio(), now = performance.now(); if (!a || now - drawTick < 60) return;
+  drawTick = now;
+  try {
+    if (!drawHiss) { drawHiss = a.createBuffer(1, Math.round(a.sampleRate * 0.025), a.sampleRate); const ch = drawHiss.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length); }
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = drawHiss; f.type = 'bandpass'; f.frequency.value = 2600 + Math.random() * 1400; g.gain.value = Math.min(0.05, 0.012 * force);
+    src.connect(f).connect(g).connect(a.destination); src.start();
+  } catch (e) { /* no sound on this device */ }
+}
+// What the machine draws. jars: the jars that give a ball, in reading order. They stand at the places of a ticket
+// that the prize is read against: the first three for เลขหน้า 3 ตัว, the last three or two for เลขท้าย.
+const DRAW_PARTS = {
+  first: { len: 6, sets: 1, jars: [0, 1, 2, 3, 4, 5] },
+  front3: { len: 3, sets: 2, jars: [0, 1, 2] },
+  last3: { len: 3, sets: 2, jars: [3, 4, 5] },
+  last2: { len: 2, sets: 1, jars: [4, 5] }
+};
+const DRAW_BOARD = ['first', 'front3', 'last3', 'last2']; // the board, top to bottom
+const DRAW_ROUND = [['last2', 0], ['front3', 0], ['front3', 1], ['last3', 0], ['last3', 1], ['first', 0]]; // a whole round: the first prize comes last
+const drawTag = (key, set) => PRIZE_TH[key] + (DRAW_PARTS[key].sets > 1 ? ` ชุดที่ ${set + 1}` : '');
+const DRAW_NOTE = [523, 587, 659, 784, 880, 1046]; // the landing note belongs to the place, so no digit sounds better than another
+// Times in ms. stagger: the jars of a number start one after another; lead: how long they tumble before the first ball;
+// gaps: between balls; show: a ball's trip from jar to rail, held up large on the way; hold: a finished number stays on
+// the rail; dock: its trip to the board; end: from the last ball to the end of the draw. finale is the first prize as
+// the last number of a whole round: a moment of stillness, then each ball slower than the one before.
+const DRAW_PACE = {
+  normal: { stagger: 90, lead: { first: 1400, front3: 900, last3: 900, last2: 1100 }, gaps: { first: [560, 580, 620, 680, 800], front3: [520, 520], last3: [520, 520], last2: [600] },
+    show: 520, hold: 500, dock: 380, end: 300, finale: { still: 600, lead: 1600, gaps: [640, 660, 700, 780, 1100], show: 760, end: 900 } },
+  fast: { stagger: 0, lead: { first: 380, front3: 320, last3: 320, last2: 320 }, gaps: { first: [130, 130, 130, 130, 130], front3: [120, 120], last3: [120, 120], last2: [120] },
+    show: 220, hold: 200, dock: 200, end: 150, finale: { still: 250, lead: 500, gaps: [120, 120, 120, 120, 300], show: 260, end: 300 } }
+};
+/* One draw machine on one .stage; the หมุน tab and the สุ่มเทียบสถิติ room each have one. It keeps one simulated round
+   on its board. A tap on a prize draws that prize; the main button draws everything the round still lacks. Every digit
+   is fixed with randDigits before anything moves. hooks: auto (a list drawn once when the rail first shows),
+   onNumberStart(n) when the jars of a number start, note(n) for the line under a number that is out,
+   onDone({ numbers, whole, complete, round }) when a press has been drawn to its end.
+   n is { key, set, num, digits, jars, tag }. */
+function drawMachine(root, hooks = {}) {
+  const sec = root.closest('section[data-page]');
+  const tileHTML = key => `<button type="button" class="stage-tile" data-prize="${key}"><span class="tname">${PRIZE_TH[key]}</span><span class="tval">${'<b class="num"></b>'.repeat(DRAW_PARTS[key].sets)}</span></button>`;
+  root.innerHTML = '<p class="stage-say"></p><p class="stage-note"></p><p class="stage-live" role="status"></p>'
+    + `<div class="jars">${POS6.map((p, i) => `<button type="button" class="jar" data-i="${i}" disabled><canvas aria-hidden="true"></canvas><span class="pos">${p}</span></button>`).join('')}</div>`
+    + `<div class="rail"><div class="slots" role="img" aria-label="ยังไม่ได้ออกรางวัล">${`<b class="slot num"${hooks.auto ? ' data-count' : ''}></b>`.repeat(6)}</div></div>`
+    + '<div class="stage-side"><button type="button" class="btn pri"></button>'
+    + `<div class="stage-board" role="group" aria-label="ผลการออกรางวัลของงวดจำลอง">${DRAW_BOARD.map(tileHTML).join('')}</div>`
+    + '<div class="stage-opts"><div class="seg" role="group" aria-label="จังหวะการออกรางวัล"><button type="button" data-pace="normal">ปกติ</button><button type="button" data-pace="fast">เร็ว</button><button type="button" data-pace="manual">กดหยุดเอง</button></div>'
+    + '<p class="stage-less">เครื่องของคุณตั้งให้ลดการเคลื่อนไหว เลขจึงขึ้นทันที</p><button type="button" class="snd"></button></div></div>';
+  const sayEl = $('.stage-say', root), noteEl = $('.stage-note', root), liveEl = $('.stage-live', root), rail = $('.slots', root), slots = $$('.slot', root);
+  const btn = $('.btn.pri', root), snd = $('.snd', root), tiles = $$('.stage-tile', root), paceBtns = $$('.seg button', root);
+  const jarEls = $$('.jar', root), jars = jarEls.map(h => new Jar(h));
+  slots.forEach((el, i) => el.style.setProperty('--i', i));
+  const round = { first: [null], front3: [null, null], last3: [null, null], last2: [null] };
+  const again = { front3: 0, last3: 0 }; // on a tile that already has both numbers, the one the next tap draws again
+  const okPace = () => (['fast', 'manual'].includes(S.pace) ? S.pace : 'normal');
+  let pace = okPace(), gen = 0, timers = [], queue = [], cur = null, req = null, running = false, lockUntil = 0;
+  const visible = () => !sec.hidden && !document.hidden && root.getClientRects().length > 0;
+  const times = () => DRAW_PACE[pace === 'fast' ? 'fast' : 'normal'];
+  const later = (fn, ms) => { const my = gen; timers.push(setTimeout(() => { if (my === gen) fn(); }, ms)); };
+  const say = html => { sayEl.innerHTML = html; };
+  const note = html => { noteEl.innerHTML = html; };
+  const spaced = num => [...num].join(' ');
+  const missing = () => DRAW_ROUND.filter(([k, s]) => !round[k][s]);
+  const valEl = n => $$('.tval b', tiles.find(t => t.dataset.prize === n.key))[n.set];
+  const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* no vibration here */ } };
+  const T = (x, y, s) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+  const setRunning = on => { running = on; root.dataset.state = on ? 'drawing' : 'idle'; };
+
+  /* the picture loop runs only while something moves on a stage that is showing */
+  let raf = 0, last = 0;
+  const tick = now => {
+    raf = 0;
+    if (!visible()) return;
+    const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000)); last = now;
+    let awake = false, knock = 0;
+    for (const j of jars) { j.step(dt / 2); j.step(dt / 2); j.draw(); if (!j.rest) knock += j.knock; j.knock = 0; if (j.spin || j.calm < 2.5) awake = true; }
+    if (knock) drawRattle(knock);
+    if (awake) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!raf && visible()) { last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
+  const still = () => jars.forEach(j => { j.fit(); j.draw(); });
+
+  /* the board */
+  const showTile = (n, ring) => { // the number takes its place on the board
+    const b = valEl(n);
+    b.textContent = n.num; b.classList.remove('empty', 'old', 'fresh');
+    if (ring && !reduceMotion()) { void b.offsetWidth; b.classList.add('fresh'); }
+  };
+  const showBoard = () => { // the frame around the prize being drawn, names for screen readers, and what the main button does next
+    tiles.forEach(t => {
+      const key = t.dataset.prize, got = round[key].filter(Boolean);
+      t.classList.toggle('now', !!cur && cur.key === key);
+      t.setAttribute('aria-disabled', running ? 'true' : 'false');
+      const sets = round[key].length, empty = round[key].findIndex(v => !v);
+      t.setAttribute('aria-label', PRIZE_TH[key] + ' ' + (!got.length ? 'ยังไม่ออก แตะเพื่อออกรางวัลนี้'
+        : empty >= 0 ? `ออก ${got.map(spaced).join(' และ ')} เหลืออีก ${sets - got.length} ชุด แตะเพื่อออกชุดที่ ${empty + 1}`
+        : `ออก ${got.map(spaced).join(' และ ')} ${sets > 1 ? `แตะเพื่อออกชุดที่ ${again[key] + 1} ใหม่` : 'แตะเพื่อออกใหม่'}`));
+    });
+    const m = missing().length;
+    btn.textContent = running ? (cur && cur.byHand ? 'หยุดทุกหลัก' : 'ดูผลเลย') : !m ? 'ออกงวดใหม่' : m === DRAW_ROUND.length ? 'ออกทั้ง 4 รางวัล' : 'ออกที่เหลือให้ครบ';
+  };
+  const clearBoard = () => {
+    Object.keys(round).forEach(k => round[k].fill(null)); again.front3 = again.last3 = 0;
+    tiles.forEach(t => $$('.tval b', t).forEach(b => { b.textContent = '–'.repeat(DRAW_PARTS[t.dataset.prize].len); b.classList.add('empty'); b.classList.remove('old', 'fresh'); }));
+  };
+  const setRail = n => { // as many sockets as the number has digits, all empty
+    rail.classList.remove('done'); rail.setAttribute('aria-label', n.tag); rail.dataset.n = n.jars.length; rail.style.setProperty('--n', n.jars.length);
+    slots.forEach((el, k) => {
+      const on = k < n.jars.length;
+      el.hidden = !on; el.textContent = ''; el.classList.remove('in', 'land');
+      el.dataset.final = on ? String(n.digits[k]) : '';
+    });
+  };
+  const setJars = n => { // the jars this number is drawn from are lit, the others rest
+    jars.forEach((j, i) => {
+      const on = n.jars.includes(i);
+      j.rest = !on; j.spin = false; j.hot = false;
+      jarEls[i].disabled = true; jarEls[i].removeAttribute('aria-label'); $('.pos', jarEls[i]).textContent = POS6[i];
+      jarEls[i].classList.toggle('rest', !on); jarEls[i].classList.toggle('live', on);
+    });
+  };
+  const record = n => { n.done = true; round[n.key][n.set] = n.num; if (n.key in again) again[n.key] = 1 - n.set; };
+
+  /* one number: its balls leave, are shown, land on the rail */
+  const land = (n, k) => { // ball k of this number is on the rail
+    const el = slots[k];
+    el.textContent = n.digits[k]; el.classList.add('in', 'land');
+    drawTone(DRAW_NOTE[n.jars[k]], 0.12);
+    if (n.byHand) buzz();
+    const left = n.jars.length - n.out.filter(Boolean).length;
+    if (++n.landed === n.jars.length) numberDone(n);
+    else if (n.byHand && left) note(`เหลืออีก ${left} หลัก กดหยุดตอนไหน โอกาสก็เท่ากัน`);
+  };
+  const show = (n, k, from) => { // the ball comes out of its jar, is held up large in front of it, then drops into its socket
+    const el = slots[k], b = document.createElement('b'), size = el.getBoundingClientRect().width;
+    if (!size || typeof b.animate !== 'function' || !visible()) { land(n, k); return; }
+    const my = gen, sr = root.getBoundingClientRect(), er = el.getBoundingClientRect(), jr = jarEls[n.jars[k]].firstElementChild.getBoundingClientRect();
+    const P = times(), ms = n.finale && k === n.jars.length - 1 ? P.finale.show : P.show;
+    const big = Math.round(Math.min(jr.width * 0.82, size * 1.75)), up = ms >= 420 ? 240 / ms : 0.46, down = ms >= 420 ? 180 / ms : 0.4;
+    // the ball is made at its large size and scaled down at both ends, so its digit stays sharp while it is held up
+    const x0 = from.x - sr.left - big / 2, y0 = from.y - sr.top - big / 2, s0 = Math.max(0.2, from.r * 2 / big);
+    const x1 = jr.left + jr.width / 2 - sr.left - big / 2, y1 = jr.top + jr.height * 0.4 - sr.top - big / 2;
+    const x2 = er.left + size / 2 - sr.left - big / 2, y2 = er.top + size / 2 - sr.top - big / 2;
+    b.className = 'fly num'; b.textContent = n.digits[k]; b.style.width = b.style.height = big + 'px'; b.style.fontSize = Math.round(big * 0.55) + 'px';
+    root.appendChild(b);
+    const a = b.animate([
+      { offset: 0, transform: T(x0, y0, s0), easing: 'cubic-bezier(.2,.9,.3,1)' },
+      { offset: up, transform: T(x1, y1, 1), easing: 'linear' },
+      { offset: 1 - down, transform: T(x1, y1, 1), easing: 'cubic-bezier(.55,0,.85,.45)' },
+      { offset: 1, transform: T(x2, y2, size / big) }
+    ], { duration: ms, fill: 'forwards' });
+    a.onfinish = () => { b.remove(); if (my === gen) land(n, k); };
+    a.oncancel = () => b.remove();
+  };
+  const release = (n, k) => { // jar k of this number gives up its ball
+    if (n !== cur || n.done || k < 0 || n.out[k]) return;
+    n.out[k] = true;
+    const ji = n.jars[k], from = jars[ji].take(n.digits[k]), held = document.activeElement === jarEls[ji];
+    jarEls[ji].disabled = true; jarEls[ji].removeAttribute('aria-label'); $('.pos', jarEls[ji]).textContent = POS6[ji];
+    if (held) { // a disabled button drops the focus it holds: hand it to the next jar still turning, after the last one to the main button
+      const nk = n.jars.findIndex((_, x) => !n.out[x]);
+      try { (nk >= 0 ? jarEls[n.jars[nk]] : btn).focus({ preventScroll: true }); } catch (e) { /* focus stays where the browser put it */ }
+    }
+    if (!n.byHand) { const nk = n.jars.findIndex((_, x) => !n.out[x]); if (nk >= 0) jars[n.jars[nk]].hot = true; }
+    wake();
+    show(n, k, from);
+  };
+  const stopAll = () => { const n = cur; let t = 0; n.jars.forEach((_, k) => { if (!n.out[k]) { later(() => release(n, k), t); t += 200; } }); };
+  const dock = (n, ms) => { // a finished number leaves the rail for its place on the board
+    const target = valEl(n), tr = target.getBoundingClientRect(), sr = root.getBoundingClientRect(), my = gen, len = n.jars.length;
+    if (!visible() || !tr.width || typeof target.animate !== 'function') { showTile(n, true); return; }
+    n.jars.forEach((_, k) => {
+      const er = slots[k].getBoundingClientRect(), size = er.width, b = document.createElement('b');
+      b.className = 'fly num'; b.textContent = n.digits[k]; b.style.width = b.style.height = size + 'px'; b.style.fontSize = Math.round(size * 0.55) + 'px';
+      root.appendChild(b);
+      const x1 = tr.left + tr.width * (k + 0.5) / len - sr.left - size / 2, y1 = tr.top + tr.height / 2 - sr.top - size / 2;
+      const a = b.animate([{ transform: T(er.left - sr.left, er.top - sr.top, 1), opacity: 1 }, { offset: 0.55, opacity: 1 }, { transform: T(x1, y1, 0.4), opacity: 0 }],
+        { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+      a.onfinish = () => { b.remove(); if (k === len - 1 && my === gen) showTile(n, true); };
+      a.oncancel = () => b.remove();
+    });
+  };
+  const endRequest = quiet => {
+    const r = req, complete = !missing().length;
+    cur = null; setRunning(false);
+    lockUntil = performance.now() + 600; // the button has just changed its meaning: the second half of a double tap must not clear the board
+    showBoard();
+    if (quiet !== true && r.whole && complete) [523, 659, 784].forEach((hz, i) => drawTone(hz, 0.9, 'sine', 0.03, i * 0.07)); // one soft chord closes a whole round
+    if (hooks.onDone) hooks.onDone({ numbers: r.numbers, whole: r.whole, complete, round });
+  };
+  const numberDone = n => {
+    record(n);
+    rail.classList.add('done'); rail.setAttribute('aria-label', `${n.tag} ออก ${spaced(n.num)}`);
+    say(`${n.tag} ออก <b class="num">${n.num}</b>`); note(hooks.note ? hooks.note(n) : '');
+    liveEl.textContent = `${n.tag} ออก ${spaced(n.num)}`; n.told = true;
+    if (!n.byHand) buzz();
+    drawTone(392, 0.12, 'sine', 0.04, 0.06); drawTone(523, 0.16, 'sine', 0.04, 0.18);
+    const P = times();
+    if (!n.last) { later(nextNumber, P.hold); return; }
+    showTile(n, true); // the last number stays on the rail as the closing picture; the board gets it at once
+    later(endRequest, n.finale ? P.finale.end : P.end);
+  };
+  const nextNumber = () => {
+    const prev = cur, n = cur = queue.shift(), P = times();
+    n.byHand = pace === 'manual' && !req.auto; // the draw the page starts by itself never waits for a hand
+    if (prev) dock(prev, P.dock);
+    setRail(n); setJars(n); showBoard();
+    say(`<b>${n.tag}</b>`);
+    if (round[n.key][n.set]) valEl(n).classList.add('old'); // a number drawn again stays, faint, until the new one arrives
+    if (hooks.onNumberStart) hooks.onNumberStart(n);
+    jars.forEach(j => j.refill());
+    const stillMs = n.finale ? (prev ? P.dock : 0) + P.finale.still : 0, stagger = n.byHand ? 0 : P.stagger;
+    n.jars.forEach((ji, k) => later(() => {
+      if (n.out[k]) return; // stopped by hand, or by a change of pace, before it had begun to turn
+      jars[ji].spin = true; jars[ji].hot = n.byHand || k === 0; wake();
+      if (k === 0) drawTone(300, 0.2, 'sawtooth', 0.03);
+      if (n.byHand) { jarEls[ji].disabled = false; jarEls[ji].setAttribute('aria-label', 'หยุด ' + POS6[ji]); $('.pos', jarEls[ji]).textContent = 'หยุด'; }
+    }, stillMs + k * stagger));
+    wake();
+    if (n.byHand) { note('กดหยุดตอนไหน โอกาสก็เท่ากัน'); liveEl.textContent = `${n.tag} โถกำลังหมุน รอให้กดหยุด ${n.jars.length} หลัก`; return; }
+    // access-1: the place in the round is counted from the board, so it holds when some prizes were out before this press
+    note(n.finale ? 'รางวัลสุดท้ายของงวด' : req.whole ? `ลำดับที่ ${DRAW_ROUND.length - missing().length + 1} จาก ${DRAW_ROUND.length} ของงวดนี้` : 'โถกำลังหมุน');
+    const gaps = n.finale ? P.finale.gaps : P.gaps[n.key];
+    let t = stillMs + (n.finale ? P.finale.lead : P.lead[n.key]);
+    n.jars.forEach((_, k) => { later(() => release(n, k), t); t += gaps[k] || 0; });
+  };
+  const flush = quiet => { // everything still to come is written at once: reduced motion, "ดูผลเลย", or the reader left the page
+    gen++; timers.forEach(clearTimeout); timers = [];
+    $$('.fly', root).forEach(f => f.remove());
+    (cur && !cur.done ? [cur] : []).concat(queue).forEach(record); queue = [];
+    req.numbers.forEach(n => showTile(n, false));
+    const n = req.numbers[req.numbers.length - 1];
+    cur = null; setRail(n); setJars(n);
+    slots.forEach((el, k) => { if (k < n.jars.length) { el.textContent = n.digits[k]; el.classList.add('in'); } });
+    rail.classList.add('done'); rail.setAttribute('aria-label', `${n.tag} ออก ${spaced(n.num)}`);
+    jars.forEach(j => { j.refill(); j.settle(); });
+    n.jars.forEach((ji, k) => { jars[ji].take(n.digits[k]); jars[ji].glow = 0; });
+    still();
+    say(`${n.tag} ออก <b class="num">${n.num}</b>`); note(hooks.note ? hooks.note(n) : '');
+    const untold = req.numbers.filter(x => !x.told);
+    if (untold.length) liveEl.textContent = untold.map(x => `${x.tag} ออก ${spaced(x.num)}`).join(' ');
+    endRequest(quiet);
+  };
+  // The stage shows whole above the tab bar (its last 74 px) when it can; a stage taller than that room starts at the top.
+  // On a press the page glides there; when the page or the room opens it is simply there.
+  const place = glide => {
+    const r = root.getBoundingClientRect(), room = innerHeight - 74;
+    if (!r.height || (r.top >= 0 && r.bottom <= room)) return;
+    const top = Math.round(r.top < 0 || r.height + 16 > room ? r.top - 8 : r.bottom - room + 8);
+    try { scrollBy({ top, behavior: glide && !reduceMotion() ? 'smooth' : 'auto' }); } catch (e) { scrollBy(0, top); } // an old browser takes two numbers only
+  };
+  const reveal = () => place(true);
+  const arrive = () => { if (visible()) place(false); };
+  const request = (list, pressed) => { // list: [[prize, set], ...] in drawing order; every digit is fixed here, before anything moves
+    if (running || !list.length) return;
+    const d = randDigits(list.reduce((s, [k]) => s + DRAW_PARTS[k].len, 0)); let at = 0;
+    queue = list.map(([key, set], i) => {
+      const part = DRAW_PARTS[key], digits = Array.from(d.subarray(at, at + part.len)); at += part.len;
+      return { key, set, digits, num: digits.join(''), jars: part.jars, tag: drawTag(key, set), out: [], landed: 0, done: false,
+        last: i === list.length - 1, finale: list.length > 1 && i === list.length - 1 && key === 'first' };
+    });
+    req = { numbers: queue.slice(), whole: list.length > 1, auto: !pressed };
+    gen++; timers.forEach(clearTimeout); timers = []; cur = null; setRunning(true); lockUntil = performance.now() + 600;
+    if (pressed) reveal();
+    if (reduceMotion()) flush(); else nextNumber();
+  };
+
+  btn.addEventListener('click', () => {
+    if (performance.now() < lockUntil) return; // a second tap right after the first is not a wish to skip, or to start over
+    if (!running) { const m = missing(); if (!m.length) { clearBoard(); request(DRAW_ROUND, true); } else request(m, true); return; }
+    if (!cur) return;
+    if (!cur.byHand) flush(); else if (!cur.done) stopAll();
+  });
+  tiles.forEach(t => t.addEventListener('click', () => { // one prize: its next empty place, or, on a full tile, the older number again
+    if (running) return;
+    const key = t.dataset.prize; let set = round[key].findIndex(v => !v);
+    if (set < 0) set = key in again ? again[key] : 0;
+    request([[key, set]], true);
+  }));
+  $('.jars', root).addEventListener('click', e => { // by hand, a tap on a jar stops that jar
+    const j = e.target.closest('.jar');
+    if (j && cur && cur.byHand) release(cur, cur.jars.indexOf(+j.dataset.i));
+  });
+  const showPace = () => paceBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.pace === pace ? 'true' : 'false'));
+  paceBtns.forEach(b => b.addEventListener('click', () => { // counts from the next number; the number being drawn goes on
+    pace = b.dataset.pace; S.pace = pace; save(); showPace();
+    if (running && cur && cur.byHand && !cur.done && pace !== 'manual') stopAll(); // nobody is left to press stop
+  }));
+  const showSnd = () => { snd.setAttribute('aria-pressed', S.sound ? 'true' : 'false'); snd.textContent = S.sound ? 'เสียง เปิด' : 'เสียง ปิด'; };
+  snd.addEventListener('click', () => { S.sound = !S.sound; save(); showSnd(); drawTone(880, 0.09); });
+
+  clearBoard(); setRunning(false); showBoard(); showPace(); showSnd();
+  say('<b>เครื่องออกรางวัลจำลอง</b>'); note('แตะรางวัลที่อยากให้ออก หรือออกทั้ง 4 รางวัล');
+  jars.forEach(j => j.settle()); still();
+  addEventListener('resize', still);
+  addEventListener('hashchange', () => setTimeout(() => { // after the page has switched: a draw nobody is watching ends at once, without sound
+    if (running && !visible()) flush(true);
+    if (!running) pace = okPace();
+    showPace(); showSnd(); still(); wake(); arrive();
+  }, 0));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { still(); wake(); } else if (running) flush(true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { jarSprites.clear(); still(); });
+  if (hooks.auto) onEnter(rail, () => { if (!running && missing().length === DRAW_ROUND.length) request(hooks.auto); });
+  setTimeout(arrive, 0);
+}
+/* #spin: the draw stage, and on the sheet under it what holds for the number that just came out */
 function pageSpin() {
-  const sec = $('section[data-page=spin]'), slots = $$('.slot', sec), fact = $('.fact', sec), link = $('.links a', sec);
-  let frame = 0;
-  const tell = num => { // the fact card and the link for the number the slots stopped on
-    const r = checkNumber(num), h = r.hits.length, b = x => `<b class="num">${x}</b>`;
-    fact.innerHTML = `<p>เลขนี้โอกาสถูกรางวัลที่ 1 งวดหน้า <b class="num nowrap">1 ใน 1,000,000</b> เท่ากับทุกเลขที่หมุนได้</p>`
-      + `<p class="net">ถ้าซื้อเลขนี้ทุกงวด ${b(baht(r.n))} งวดที่ผ่านมา <span class="nowrap">${netWords(r.spend, r.net, b)}</span></p>`
-      + `<p><span class="nowrap">จ่าย ${b(baht(r.spend))}</span> <span class="nowrap">ได้คืน ${b(baht(r.net))} บาท</span> `
-      + (h ? `ถูกรางวัล ${b(h)} ครั้ง` : 'ไม่เคยถูกรางวัลเลย') + '</p>';
-    link.setAttribute('href', '#check=' + num);
+  const sec = $('section[data-page=spin]'), fact = $('.fact', sec), link = $('.links a', sec);
+  const b = x => `<b class="num">${x}</b>`;
+  const tell = n => { // the fact card for the number on the rail
+    if (!D.draws.length) { fact.innerHTML = '<p>ทุกเลขมีโอกาสออกเท่ากันทุกงวด</p>'; return; }
+    if (n.key === 'first') {
+      const r = checkNumber(n.num), h = r.hits.length;
+      fact.innerHTML = `<p>เลขนี้โอกาสถูกรางวัลที่ 1 งวดหน้า <b class="num nowrap">1 ใน 1,000,000</b> เท่ากับทุกเลขที่หมุนได้</p>`
+        + `<p class="net">ถ้าซื้อเลขนี้ทุกงวด ${b(baht(r.n))} งวดที่ผ่านมา <span class="nowrap">${netWords(r.spend, r.net, b)}</span></p>`
+        + `<p><span class="nowrap">จ่าย ${b(baht(r.spend))}</span> <span class="nowrap">ได้คืน ${b(baht(r.net))} บาท</span> `
+        + (h ? `ถูกรางวัล ${b(h)} ครั้ง` : 'ไม่เคยถูกรางวัลเลย') + '</p>';
+    } else if (n.key === 'last2') {
+      const r = checkNumber(n.num);
+      fact.innerHTML = `<p>เลขท้าย 2 ตัว ${b(n.num)} โอกาสออกงวดหน้า <b class="num nowrap">1 ใน 100</b> เท่ากับทุกเลข</p>`
+        + `<p class="net">${b(baht(r.n))} งวดที่ผ่านมา เลขนี้ออก <span class="nowrap">${b(r.last2.count)} ครั้ง</span></p>`
+        + `<p>ถ้าสุ่มจริงคาดไว้ราว ${b(NF1.format(r.last2.expected))} ครั้ง จะออกบ่อยหรือน้อยกว่านี้ งวดหน้าก็ยัง <span class="nowrap">1 ใน 100 เท่าเดิม</span></p>`;
+    } else {
+      const got = historyOf(n.key, n.num).reduce((s, h) => s + h.c, 0), all = slotsFor(n.key);
+      fact.innerHTML = `<p>${PRIZE_TH[n.key]} ${b(n.num)} โอกาสออกงวดหน้า <b class="num nowrap">1 ใน 500</b> เท่ากับทุกชุด</p>`
+        + `<p class="net">ที่ผ่านมาออกรางวัลนี้ ${b(NF.format(all))} ครั้ง ชุดนี้ออก <span class="nowrap">${b(got)} ครั้ง</span></p>`
+        + `<p>ถ้าสุ่มจริงคาดไว้ราว ${b(NF1.format(all / 1000))} ครั้ง ทุกงวดออก <span class="nowrap">2 ชุดจาก 1,000 ชุด</span></p>`;
+    }
   };
-  const spin = () => {
-    const d = randDigits(6), num = Array.from(d).join(''); // the result is fixed here, before any movement
-    cancelAnimationFrame(frame);
-    slots.forEach((el, i) => { el.dataset.final = String(d[i]); });
-    link.setAttribute('href', '#check=' + num); // the link follows the new number from the moment the slots start, not when they stop
-    if (reduceMotion()) { slots.forEach((el, i) => { el.textContent = d[i]; }); tell(num); return; }
-    const t0 = performance.now();
-    const step = now => {
-      const t = now - t0, spinning = randInts(6, 9); // a rolling slot never shows its final digit, so it never looks stopped
-      let left = 0;
-      slots.forEach((el, i) => { if (t >= 600 + 35 * i) el.textContent = d[i]; else { el.textContent = (d[i] + 1 + spinning[i]) % 10; left++; } });
-      if (left) frame = requestAnimationFrame(step); else tell(num);
-    };
-    frame = requestAnimationFrame(step);
-  };
-  $('.btn.pri', sec).addEventListener('click', spin);
-  onEnter($('.slots', sec), spin);
+  drawMachine($('.stage', sec), {
+    note: n => `งวดหน้าโอกาส <span class="nowrap">${n.key === 'first' ? '1 ใน 1,000,000' : n.key === 'last2' ? '1 ใน 100' : '1 ใน 500'}</span> ${n.key === 'first' || n.key === 'last2' ? 'เท่ากับทุกเลข' : 'เท่ากับทุกชุด'}`,
+    auto: [['last2', 0]], // the first sight is one short prize, with the rest of the round still waiting on the board
+    onNumberStart: n => {
+      link.setAttribute('href', '#check=' + n.num); // the link follows the number from the moment its jars start, not when its last ball lands
+      // the card keeps the last number's story, dimmed, until the new one is out; before any number it says what holds for all of them
+      if (fact.firstChild) fact.classList.add('wait');
+      else fact.innerHTML = '<p>ทุกเลขมีโอกาสออกเท่ากันทุกงวด เลขท้าย 2 ตัว <b class="num nowrap">1 ใน 100</b> รางวัลที่ 1 <b class="num nowrap">1 ใน 1,000,000</b></p>';
+    },
+    onDone: r => { const n = r.numbers[r.numbers.length - 1]; link.setAttribute('href', '#check=' + n.num); tell(n); fact.classList.remove('wait'); }
+  });
 }
 /* #compare: the same money for the latest 240 draws, six ways, biggest first */
 function pageCompare() {
@@ -1560,72 +2104,7 @@ function loadFail(msg) { // say it under the header, next to a reload link
 }
 
 /* ================= SPIN ================= */
-const MODES = {
-  first: { parts: [{ key: 'first', len: 6, tag: 'รางวัลที่ 1' }] },
-  front3: { parts: [{ key: 'front3', len: 3, tag: 'เลขหน้า 3 ตัว' }] },
-  last3: { parts: [{ key: 'last3', len: 3, tag: 'เลขท้าย 3 ตัว' }] },
-  last2: { parts: [{ key: 'last2', len: 2, tag: 'เลขท้าย 2 ตัว' }] },
-  full: { parts: [{ key: 'first', len: 6, tag: 'รางวัลที่ 1' }, { key: 'front3', len: 3, tag: 'เลขหน้า 3 ตัว ชุดที่ 1' }, { key: 'front3', len: 3, tag: 'เลขหน้า 3 ตัว ชุดที่ 2' }, { key: 'last3', len: 3, tag: 'เลขท้าย 3 ตัว ชุดที่ 1' }, { key: 'last3', len: 3, tag: 'เลขท้าย 3 ตัว ชุดที่ 2' }, { key: 'last2', len: 2, tag: 'เลขท้าย 2 ตัว' }] }
-};
-let mode = 'first', spinning = false;
-const mySpins = new Array(10).fill(0);
-function drumSVG(i) {
-  let seed = 9301 + i * 49297; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const balls = Array.from({ length: 10 }, (_, k) => {
-    const a = (k / 10) * Math.PI * 2 + rnd() * 0.5, rr = 14 + rnd() * 18;
-    const x = 50 + Math.cos(a) * rr, y = 54 + Math.sin(a) * rr * 0.8;
-    return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${k % 2 ? '#fff' : '#ffe08a'}" stroke="rgba(0,0,0,.25)"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a1a" font-family="Mitr,sans-serif">${k}</text></g>`;
-  }).join('');
-  return `<svg viewBox="0 0 100 112" role="img" aria-label="ถังสุ่มหลักที่ ${i + 1}">
-  <defs><radialGradient id="glass${i}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient></defs>
-  <rect x="38" y="96" width="24" height="12" rx="3" fill="rgba(0,0,0,.28)"/>
-  <circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
-  <g class="balls">${balls}</g>
-  <circle cx="50" cy="50" r="46" fill="url(#glass${i})"/>
-  <path d="M22 26 A36 36 0 0 1 50 14" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-}
-function setMode(m) {
-  mode = m;
-  $$('#modeChips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.mode === m ? 'true' : 'false'));
-  const len = m === 'full' ? 6 : MODES[m].parts[0].len;
-  const labels = len === 6 ? POS6 : len === 3 ? ['หลักร้อย', 'หลักสิบ', 'หลักหน่วย'] : ['หลักสิบ', 'หลักหน่วย'];
-  $('#drums').style.gridTemplateColumns = `repeat(${len}, minmax(0, 1fr))`;
-  $('#drums').innerHTML = labels.map((lb, i) => `<div class="drum">${drumSVG(i)}<span class="lab">${lb}</span></div>`).join('');
-  $('#tray').innerHTML = labels.map(() => '<div class="slot">?</div>').join('');
-  $('#tray').hidden = m === 'full';
-  $('#multi').hidden = m !== 'full';
-  $('#multi').innerHTML = m === 'full' ? MODES.full.parts.map(p => `<div class="line"><span class="tag">${p.tag}</span><span class="digits">${'?'.repeat(p.len)}</span></div>`).join('') : '';
-}
-function spin() {
-  if (spinning) return;
-  spinning = true; $('#spinBtn').disabled = true;
-  const parts = MODES[mode].parts;
-  const total = parts.reduce((s, p) => s + p.len, 0);
-  const dg = randDigits(total);                // the result is fixed here, before any animation
-  dg.forEach(d => mySpins[d]++);
-  const res = []; let k = 0;
-  parts.forEach(p => { res.push({ ...p, num: Array.from(dg.slice(k, k + p.len)).join('') }); k += p.len; });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $$('#drums .drum').forEach(d => d.classList.add('spin'));
-  const finish = () => {
-    $$('#drums .drum').forEach(d => d.classList.remove('spin'));
-    spinning = false; $('#spinBtn').disabled = false;
-    S.spins = (S.spins || 0) + 1; save(); award('spin1'); if (S.spins >= 50) award('spin50');
-    analyse(res); paintMySpins();
-  };
-  if (mode !== 'full') {
-    const slots = $$('#tray .slot'); slots.forEach(s => { s.textContent = '?'; s.classList.remove('on'); });
-    const step = reduce ? 0 : 320, start = reduce ? 0 : 650;
-    [...res[0].num].forEach((c, i) => setTimeout(() => { slots[i].textContent = c; slots[i].classList.add('on'); }, start + i * step));
-    setTimeout(finish, start + res[0].num.length * step + 50);
-  } else {
-    const lines = $$('#multi .digits'); lines.forEach(l => { l.textContent = '·'.repeat(l.textContent.length); });
-    const step = reduce ? 0 : 420;
-    const wait = reduce ? 0 : 500; // reduced motion shows the numbers at once
-    res.forEach((r, i) => setTimeout(() => { lines[i].textContent = r.num; }, wait + i * step));
-    setTimeout(finish, wait + 100 + res.length * step);
-  }
-}
+const mySpins = new Array(10).fill(0); // every digit drawn in this room since the page was opened
 function lastSeen(arrOfDates) { return arrOfDates.length ? arrOfDates[arrOfDates.length - 1] : null; }
 function historyOf(key, num) {
   const hits = [];
@@ -1661,7 +2140,7 @@ function analyse(res) {
   }
   const opp = oppQuick(cost);
   if (opp) out.push(opp);
-  if (res.length > 1) out.push(factCard('ชุดนี้ครบทั้งงวด', res.map(r => esc(r.num)).join(' · '), 'เลขแต่ละชุดสุ่มแยกกัน เหมือนการออกรางวัลจริงที่ใส่ลูกกลับแล้วหมุนใหม่ทุกครั้ง'));
+  if (res.length > 1) out.push(factCard('ครบ 4 รางวัลของงวดจำลองนี้', res.map(r => esc(r.num)).join(' · '), 'เลขแต่ละชุดสุ่มแยกกัน เหมือนการออกรางวัลจริงที่ใส่ลูกกลับแล้วหมุนใหม่ทุกครั้ง'));
   $('#spinFacts').innerHTML = out.join('');
 }
 function paintMySpins() {
@@ -1700,10 +2179,28 @@ function rngTest() {
   }, 30);
 }
 function renderSpin() {
-  $$('#modeChips .chip').forEach(c => c.addEventListener('click', () => !spinning && setMode(c.dataset.mode)));
-  $('#spinBtn').addEventListener('click', spin);
+  const part = (round, key, set) => ({ key, len: DRAW_PARTS[key].len, tag: drawTag(key, set), num: round[key][set] });
+  drawMachine($('[data-deep=spin] .stage'), {
+    onNumberStart: () => $('#spinFacts').classList.add('wait'), // the cards still tell of the last number until the new one is out
+    // the line under the status: how often this very number has come out in the real draws
+    note: n => {
+      if (!D.draws.length) return '';
+      if (n.key === 'first') { const c = D.draws.filter(dr => dr.f === n.num).length; return `${NF.format(D.draws.length)} งวดจริง เลขนี้${c ? `เคยออกรางวัลที่ 1 ${c} ครั้ง` : 'ยังไม่เคยออกรางวัลที่ 1'}`; }
+      const got = historyOf(n.key, n.num).reduce((s, h) => s + h.c, 0);
+      return `งวดจริงออกรางวัลนี้ ${NF.format(slotsFor(n.key))} ครั้ง ${got ? `เลขนี้ออก ${got} ครั้ง` : 'เลขนี้ยังไม่เคยออก'}`;
+    },
+    onDone: r => {
+      r.numbers.forEach(n => n.digits.forEach(d => mySpins[d]++)); // counted when shown, so the chart never holds a digit nobody saw
+      S.spins = (S.spins || 0) + 1; save(); award('spin1'); if (S.spins >= 50) award('spin50');
+      const last = r.numbers[r.numbers.length - 1];
+      // a whole round is read with the first prize first, whatever order it was drawn in
+      analyse(r.whole && r.complete ? DRAW_BOARD.flatMap(k => r.round[k].map((_, i) => part(r.round, k, i))) : [part(r.round, last.key, last.set)]);
+      $('#spinFacts').classList.remove('wait');
+      paintMySpins();
+    }
+  });
   $('#rngTestBtn').addEventListener('click', rngTest);
-  setMode('first'); paintMySpins();
+  paintMySpins();
 }
 
 /* ================= RESULTS ================= */
