@@ -27,7 +27,7 @@
   --panel: var(--sheet); --mid: var(--grid);
   --disp: 'Mitr'; --body: 'Sarabun'; --thai: 'Noto Sans Thai', Thonburi, Tahoma, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dot: 22px; --dot-gap: 9px; --bar: 14px; --ring: 2.5px;
+  --dot: 18px; --dot-gap: 6px; --bar: 14px; --ring: 2.5px;
   --edge: 24px;
   /* one 12px graph-paper cell (two cells fill the 24px edge exactly); line colour = --grid, a data URI cannot read variables */
   --gridimg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 .5H12M.5 0V12' fill='none' stroke='%23E2E5EB'/%3E%3C/svg%3E");
@@ -86,6 +86,10 @@ footer { padding: 28px var(--edge) 8px; font-size: 13px; line-height: 1.6; color
 
 /* ---------- headline with one red pen ring ---------- */
 h1.find { position: relative; font-size: 28px; }
+[data-page=home] h1.find { font-size: min(28px, 7vw); } /* the first line stays whole on a narrow phone */
+[data-page=home] .btn.pri { margin-top: 4px; }
+[data-page=home] .chips { margin-top: 6px; }
+@media (max-height: 700px) { [data-page=home] .dots { --dot: 16px; --dot-gap: 5px; } } /* short phone: the main button stays above the tab bar */
 h1.find .mark { position: relative; display: inline-block; padding: 0 4px; }
 h1.find .mark svg, svg.ring { position: absolute; left: -6px; top: -8px; width: calc(100% + 12px); height: calc(100% + 16px); overflow: visible; pointer-events: none; }
 svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-width: var(--ring); stroke-linecap: round; stroke-linejoin: round; }
@@ -94,14 +98,14 @@ svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-w
 .chips { display: flex; gap: 8px; align-items: center; margin: 0 4px 4px; }
 .chips .lab { font-size: 13px; color: var(--ink3); white-space: nowrap; }
 .chip {
-  flex: 1; display: block; padding: 6px 0; text-align: center;
+  flex: 1; display: block; min-height: 44px; padding: 10px 0; text-align: center;
   background: var(--sheet); border: 1px solid var(--ink); border-radius: 6px;
   font-family: var(--disp), var(--thai); font-weight: 600; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--ink);
 }
 .chip.on { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
 
 /* ---------- 100 dots for 100 buyers, on bare paper ---------- */
-.dots { display: grid; grid-template-columns: repeat(10, var(--dot)); gap: var(--dot-gap); justify-content: center; margin: 12px auto 10px; cursor: pointer; }
+.dots { display: grid; grid-template-columns: repeat(10, var(--dot)); gap: var(--dot-gap); justify-content: center; margin: 8px auto 8px; cursor: pointer; }
 .dots i { display: block; width: var(--dot); height: var(--dot); border-radius: 50%; opacity: 0; transform: translateY(-12px); }
 .dots i.in { opacity: 1; transform: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
 .dots i.win { background: var(--cobalt); }
@@ -138,24 +142,28 @@ svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-w
 .btn {
   display: block; width: 100%; padding: 13px 0; text-align: center;
   border: 1.5px solid var(--ink); border-radius: 6px; background: transparent; color: var(--ink);
-  font-family: var(--disp), var(--thai); font-weight: 500; font-size: 16px; line-height: 1.5; cursor: pointer;
+  font-family: var(--body), var(--thai); font-weight: 600; font-size: 16px; line-height: 1.5; cursor: pointer;
 }
 .btn.pri { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
 .btn:active { transform: translateY(1px); }
+.chip:not(:disabled):active, .sz:active { transform: translateY(1px); filter: brightness(.9); }
+.copylink:active { transform: translateY(1px); opacity: .55; }
 .btn.share { margin: 6px 0 0; background: var(--sheet); border-color: var(--ink); color: var(--ink); font-weight: 500; }
 /* share: the picture button, the two picture sizes, and the link as a small second choice */
 .sizes { display: flex; gap: 8px; margin: 10px 0 0; }
 .sz {
   flex: 1; min-height: 44px; padding: 8px 0; text-align: center; cursor: pointer;
   background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; color: var(--ink2);
-  font-family: var(--thai); font-size: 15px; line-height: 1.4;
+  font-family: var(--body), var(--thai); font-size: 15px; line-height: 1.4;
 }
 .sz[aria-pressed=true] { background: var(--sheet); border: 2px solid var(--cobalt); color: var(--cobalt); font-weight: 600; }
-.copylink { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--ink2); font-family: var(--thai); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.copylink { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--ink2); font-family: var(--body), var(--thai); font-size: 14px; text-decoration: underline; cursor: pointer; }
 #picview { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(17, 19, 24, .78); }
 #picview[hidden] { display: none; }
 #picview .box { width: min(100%, 420px); max-height: 100%; overflow: auto; padding: 12px; background: var(--sheet); border-radius: 10px; text-align: center; }
 #picview img { display: block; width: auto; max-width: 100%; max-height: 68vh; margin: 0 auto 10px; border: 1px solid var(--line); border-radius: 6px; }
+#picview .realsite { margin: 0 0 8px; }
+#picview .realsite[hidden] { display: none; }
 #picview p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 .urlfield { display: block; width: 100%; margin: 8px 0 0; padding: 10px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; font-size: 14px; color: var(--ink); }
 [data-page=spin] h1.find { font-size: 24px; } /* one line, so the whole stage shows on the first screen of a phone */
@@ -195,7 +203,7 @@ a.back::before { content: "‹"; font-family: var(--disp), var(--thai); font-siz
 .ask input::placeholder { color: var(--ph); font-family: var(--body), var(--thai); font-weight: 400; letter-spacing: 0; }
 .warn { margin: -4px 2px 10px; font-size: 13.5px; line-height: 1.6; color: var(--red); }
 .hint { margin: -4px 2px 12px; font-size: 13.5px; line-height: 1.6; color: var(--ink2); }
-.ask button { align-self: flex-end; padding: 0 18px; height: 52px; border-radius: 6px; background: var(--cobalt); color: #FFFFFF; font-family: var(--disp), var(--thai); font-weight: 500; font-size: 16px; }
+.ask button { align-self: flex-end; padding: 0 18px; height: 52px; border-radius: 6px; background: var(--cobalt); color: #FFFFFF; font-family: var(--body), var(--thai); font-weight: 600; font-size: 16px; }
 
 .g400 { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 8px 0 6px; }
 .g400 i { display: block; position: relative; aspect-ratio: 1; background: var(--sheet); border: 1px solid var(--grid); }
@@ -240,7 +248,7 @@ a.back::before { content: "‹"; font-family: var(--disp), var(--thai); font-siz
 .bubble { position: relative; margin: 14px 2px 0; padding: 10px 12px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; font-size: 14px; color: var(--ink2); }
 .bubble::before { content: ""; position: absolute; left: 22px; top: -9px; width: 14px; height: 14px; background: var(--sheet); border-left: 1.5px solid var(--ink); border-top: 1.5px solid var(--ink); transform: rotate(45deg); }
 .bubble b { color: var(--ink); }
-.bubble .who { display: block; margin-bottom: 2px; font-family: var(--disp), var(--thai); font-weight: 500; font-size: 13.5px; color: var(--cobalt); }
+.bubble .who { display: block; margin-bottom: 2px; font-family: var(--body), var(--thai); font-weight: 600; font-size: 13.5px; color: var(--cobalt); }
 .bubble.home { margin: 12px 2px 14px; font-size: 15px; }
 .fixed { display: flex; gap: 8px; align-items: center; margin: 12px 0 10px; padding: 9px 12px; background: var(--sheet); border: 1.5px dashed var(--ink3); border-radius: 10px; font-size: 13px; color: var(--ink2); }
 .fixed b { color: var(--ink); }
@@ -408,7 +416,7 @@ nav.deepnav { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0 12px; pad
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
 nav.deepnav.end { -webkit-mask-image: none; mask-image: none; }
 nav.deepnav::-webkit-scrollbar { display: none; }
-nav.deepnav a { flex: none; scroll-snap-align: start; padding: 6px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; font-family: var(--disp), var(--thai); font-weight: 500; font-size: 14px; line-height: 1.5; color: var(--ink2); white-space: nowrap; }
+nav.deepnav a { flex: none; scroll-snap-align: start; padding: 6px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; font-family: var(--body), var(--thai); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--ink2); white-space: nowrap; }
 nav.deepnav a.on { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
 
 /* ---------- #deep: the old tabs' classes (2007684 web/index.html) mapped onto the notebook tokens ----------
@@ -511,7 +519,7 @@ nav.deepnav a.on { background: var(--cobalt); border-color: var(--cobalt); color
 .nav a {
   display: block; height: 40px; padding: 9px 0 7px; text-align: center; text-decoration: none;
   background: var(--tab); border: 1px solid var(--tab-line); border-bottom: 0; border-radius: 8px 8px 0 0;
-  font-family: var(--disp), var(--thai); font-weight: 500; font-size: 14px; line-height: 1.5; color: var(--ink2);
+  font-family: var(--body), var(--thai); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--ink2);
 }
 .nav a.on { height: 48px; padding-top: 11px; background: var(--sheet); border-color: var(--ink); color: var(--ink); }
 .nav a.on::after { content: ""; display: block; width: 26px; height: 3px; margin: 3px auto 0; border-radius: 2px; background: var(--cobalt); }
@@ -524,7 +532,7 @@ html.js [data-anim]:not(.in) { opacity: 0; }
 html.reduce *, html.reduce *::before, html.reduce *::after {
   animation: none !important; transition-property: opacity !important; transition-duration: .15s !important; transition-delay: 0s !important; transition-timing-function: linear !important;
 }
-html.reduce .dots i, html.reduce [data-anim], html.reduce .btn:active { transform: none !important; }
+html.reduce .dots i, html.reduce [data-anim], html.reduce .btn:active, html.reduce .chip:active, html.reduce .sz:active, html.reduce .copylink:active { transform: none !important; }
 html.reduce svg path { stroke-dashoffset: 0 !important; }
 
 .ask button:disabled { opacity: .45; }
@@ -573,15 +581,13 @@ a.btn.tobook { margin-top: 8px; background: var(--sheet); color: var(--ink); }
 <main>
 <!-- Temporary headings: Tasks 9-12 write each page. -->
 <section data-page="home">
-  <h1 class="find">ซื้อแบบนี้ราว 10 ปี 100 คน<br>ขาดทุน <span class="mark" data-anim><b class="num" data-count>93</b> คน<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20 C6 6 40 2 60 4 C88 6 98 14 92 26 C86 38 30 40 12 32 C2 27 4 14 20 8"/></svg></span></h1>
-  <p class="cap sim">จำลองคนซื้อเลขสุ่ม 100,000 คน ทุกงวด กับผลออกรางวัลจริง 240 งวด</p>
+  <h1 class="find">ซื้อแบบนี้ราว 10 ปี <span class="nowrap">100 คน</span><br>ขาดทุน <span class="mark" data-anim><b class="num" data-count>93</b> คน<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20 C6 6 40 2 60 4 C88 6 98 14 92 26 C86 38 30 40 12 32 C2 27 4 14 20 8"/></svg></span></h1>
+  <p class="cap sim">จำลอง 100,000 คน ซื้อเลขสุ่มเดือนละ <b class="num tk">2</b> ใบ <span class="nowrap">ผลจริง 240 งวด</span></p>
   <div class="chips" role="group" aria-label="ซื้อเดือนละกี่บาท"></div>
-  <div class="dots" role="img" aria-label="100 คนที่ซื้อแบบนี้ จุดสีน้ำเงินคือคนที่ไม่ขาดทุน จุดสีเทาคือคนที่ขาดทุน"></div>
-  <p class="cap">1 จุดคือ 1 คน ซื้อ<span class="nowrap">เดือนละ <b class="num mo">160</b> บาท</span> <span class="nowrap">(<b class="num tk">2</b> ใบ)</span> <span class="nowrap">นานราว 10 ปี</span> คือ <span class="nowrap">240 งวด</span></p>
-  <p class="cap">จุดสีน้ำเงินคือคนที่ไม่ขาดทุน <span class="nowrap"><b class="num wins">7</b> คน</span></p>
-  <p class="cap tiny">แตะที่จุดเพื่อสลับตำแหน่ง จำนวนคนยังเท่าเดิม</p>
-  <p class="bubble home"><span class="who">นักสถิติบอกว่า</span><span class="nowrap">จ่ายไป <b class="num" data-count>19,200</b> บาท</span> ครึ่งหนึ่งของคนที่ซื้อได้คืน<span class="nowrap">ไม่เกิน <b class="num" data-count>7,960</b> บาท</span></p>
+  <div class="dots" role="img" aria-label="100 คนที่ซื้อแบบนี้ จุดสีน้ำเงินคือคนที่ไม่ขาดทุน จุดสีเทาคือคนที่ขาดทุน แตะเพื่อสลับตำแหน่ง"></div>
+  <p class="cap">1 จุดคือ 1 คน สีน้ำเงินคือคนที่ไม่ขาดทุน <span class="nowrap"><b class="num wins">7</b> คน</span></p>
   <a class="btn pri" href="#check">ส่องเลขที่คุณจะซื้อ</a>
+  <p class="bubble home"><span class="who">นักสถิติบอกว่า</span><span class="nowrap">จ่ายไป <b class="num" data-count>19,200</b> บาท</span> ครึ่งหนึ่งของคนที่ซื้อได้คืน<span class="nowrap">ไม่เกิน <b class="num" data-count>7,960</b> บาท</span></p>
   <p class="links"><a href="#compare">เงินเท่านี้ถ้าไปอยู่ที่อื่นราว 10 ปี ได้เท่าไร</a><a href="#deep">ดูสถิติเชิงลึก 401 งวด</a></p>
   <p class="fixed"><span class="dot"></span><span>งวดหน้าโอกาสเท่าเดิมทุกเลข: เลขท้าย 2 ตัว <b class="nowrap">1 ใน 100</b> และรางวัลที่ 1 คือ <b class="nowrap">1 ใน 1,000,000</b></span></p>
   <div class="sharebar"></div>
@@ -1084,13 +1090,17 @@ function seeded(seed) { // mulberry32: same seed, same numbers
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-// A pencil line from (x1, y) to (x2, y): 7 straight pieces, each point at most 0.45px off the line.
+// A pencil line from (x1, y) to (x2, y): one straight piece for every 14 units of length, 7 at most, each joint at
+// most 0.45px off the line. A line under 28 units is one flat piece: wobble on a few units draws a saw blade.
 function pencilPath(x1, y, x2, seed) {
-  const r = seeded(seed), w = () => +(y + (r() * 2 - 1) * 0.45).toFixed(2);
+  const n = Math.max(1, Math.min(7, Math.floor(Math.abs(x2 - x1) / 14)));
+  const r = seeded(seed), w = () => (n === 1 ? y : +(y + (r() * 2 - 1) * 0.45).toFixed(2));
   let d = `M${x1} ${y}`;
-  for (let i = 1; i <= 7; i++) d += ` L${i === 7 ? x2 : +(x1 + (x2 - x1) * i / 7).toFixed(2)} ${w()}`;
+  for (let i = 1; i <= n; i++) d += ` L${i === n ? x2 : +(x1 + (x2 - x1) * i / n).toFixed(2)} ${w()}`;
   return d;
 }
+// A money bar in the 200-wide drawing: nothing for 0 baht, and never shorter than 5 units for any money at all.
+const barPath = (v, top, seed) => (v > 0 ? `<path d="${pencilPath(7, 11, Math.max(12, 7 + 186 * v / Math.max(top, 1)), seed)}"/>` : '');
 // Draws pathEl as if by pen: dash the full length, then slide the offset to 0 (at once with reduced motion).
 function drawPath(pathEl, ms = 600) {
   const len = pathEl.getTotalLength();
@@ -1145,16 +1155,18 @@ function shareColors() {
 }
 // Where the phone cannot share a file, the picture is saved, and also shown on screen: an app's built-in browser may
 // block the download, and on a phone a picture pressed and held can be saved to Photos for a story.
-function showPicture(p) {
+function showPicture(p, realSite) {
   let v = $('#picview');
   if (!v) {
     v = document.createElement('div'); v.id = 'picview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'รูปที่จะแชร์');
-    v.innerHTML = '<div class="box"><img alt="รูปที่จะแชร์"><p>กดค้างที่รูปแล้วเลือกบันทึกรูป หรือส่งต่อ</p><button type="button" class="btn pri close">ปิด</button></div>';
+    v.innerHTML = '<div class="box"><img alt="รูปที่จะแชร์"><p>กดค้างที่รูปแล้วเลือกบันทึกรูป หรือส่งต่อ</p><a class="btn realsite" target="_blank" rel="noopener" hidden>เปิดหน้าเว็บจริงเพื่อบันทึกรูป</a><button type="button" class="btn pri close">ปิด</button></div>';
     document.body.appendChild(v);
     $('.close', v).addEventListener('click', () => { v.hidden = true; URL.revokeObjectURL($('img', v).src); });
     v.addEventListener('click', e => { if (e.target === v) $('.close', v).click(); });
   }
   $('img', v).src = URL.createObjectURL(p.blob);
+  const real = $('.realsite', v); // only when the app around the page could not save the file
+  real.hidden = !realSite; if (realSite) real.href = `https://${SHARE_URL}/${location.hash}`;
   v.hidden = false;
 }
 // The link: copied (the phone's share sheet is for the picture); where copying fails, it shows in a field to select.
@@ -1180,7 +1192,7 @@ function bindShareBox(box, btn, getView) {
   btn.addEventListener('click', () => {
     const v = window.LHShare && getView();
     if (!v) return; // the page is still drawing
-    window.LHShare.share(v, shareSize).then(res => { if (res === 'downloaded' && window.LHShare.saved()) showPicture(window.LHShare.saved()); else if (res === 'retry') toast('แชร์ไม่สำเร็จ แตะอีกครั้งเพื่อบันทึกรูป'); else if (res === 'again') toast('แชร์ไม่สำเร็จ แตะอีกครั้ง'); }).catch(e => console.error('share image:', e));
+    window.LHShare.share(v, shareSize).then(res => { if (res === 'downloaded' && window.LHShare.saved()) showPicture(window.LHShare.saved()); else if (res === 'saved') toast('บันทึกรูปแล้ว'); else if (res === 'nosave') { showPicture(window.LHShare.saved(), true); toast('บันทึกรูปในแอปนี้ไม่ได้'); } else if (res === 'retry') toast('แชร์ไม่สำเร็จ แตะอีกครั้งเพื่อบันทึกรูป'); else if (res === 'again') toast('แชร์ไม่สำเร็จ แตะอีกครั้ง'); }).catch(e => console.error('share image:', e));
   });
   $('.copylink', box).addEventListener('click', () => copyLink(box));
   return ahead;
@@ -1211,7 +1223,7 @@ function pageHome() {
     const v = row(k);
     if (v) {
       lose = v.lose; countTo(loseEl, v.lose); countTo(paidEl, v.paid); countTo(backEl, v.back);
-      $('.mo', sec).textContent = baht(2 * TICKET * k); $('.tk', sec).textContent = 2 * k; $('.wins', sec).textContent = 100 - v.lose;
+      $('.tk', sec).textContent = 2 * k; $('.wins', sec).textContent = 100 - v.lose;
     }
     mark.classList.add('in'); drawPath(ring); dots();
     if (ahead) ahead(); // the share picture follows the numbers and dots now on screen
@@ -1223,7 +1235,7 @@ function pageHome() {
   const bar = $('.sharebar', sec);
   bar.innerHTML = '<button type="button" class="btn share">แชร์เป็นรูป</button>' + SHARE_EXTRA;
   ahead = bindShareBox(bar, $('.btn.share', bar), () => $$('.dots i', sec).length !== 100 ? null : ({
-    kind: 'home', head: plainText($('h1.find', sec)).replace(/\s*ขาดทุน.*$/, ''), sub: `ซื้อเดือนละ ${$('.mo', sec).textContent} บาท (${$('.tk', sec).textContent} ใบ)`,
+    kind: 'home', head: plainText($('h1.find', sec)).replace(/\s*ขาดทุน.*$/, ''), sub: `ซื้อเดือนละ ${baht(2 * TICKET * k)} บาท (${2 * k} ใบ)`,
     lose, dots: $$('.dots i', sec).map(i => i.classList.contains('win')), money: plainText($('.bubble.home', sec), '.who'),
     close: 'งวดหน้าโอกาสเท่าเดิม', question: 'คุณซื้อเดือนละกี่ใบ', url: SHARE_URL, n: D.draws.length, colors: shareColors()
   }));
@@ -1359,9 +1371,9 @@ function renderCheck(r) {
     : `<p class="cap wins0">เลขนี้ไม่เคยถูกรางวัลใน ${n} งวด</p>`;
   let two = '';
   if (r.spend != null) {
-    const top = Math.max(r.spend, r.net, 1), w = x => 7 + 186 * x / top;
-    two = `<div class="sheet two"><div class="pbar pay"><span class="k">จ่ายไป</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="${pencilPath(7, 11, w(r.spend), 3)}"/></svg><span class="v num">${baht(r.spend)}</span></div>`
-      + `<div class="pbar got"><span class="k">ได้คืน</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="${pencilPath(7, 11, Math.max(w(r.net), 8), 4)}"/></svg><span class="v num">${baht(r.net)}</span></div>`
+    const top = Math.max(r.spend, r.net);
+    two = `<div class="sheet two"><div class="pbar pay"><span class="k">จ่ายไป</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true">${barPath(r.spend, top, 3)}</svg><span class="v num">${baht(r.spend)}</span></div>`
+      + `<div class="pbar got"><span class="k">ได้คืน</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true">${barPath(r.net, top, 4)}</svg><span class="v num">${baht(r.net)}</span></div>`
       + `<p class="net${r.net < r.spend ? ' loss' : ''}"><span class="nowrap">${netWords(r.spend, r.net, x => `<b class="num">${x}</b>`)}</span></p></div>`;
   }
   box.innerHTML = `<p class="lead">${what}</p>`
@@ -2817,9 +2829,8 @@ const bookMonth = ym => `${TH_M[+ym.slice(5) - 1]} ${+ym.slice(0, 4) + 543}`;
 const bookNet = t => { const d = Math.round(t.won - t.settledPaid); return d === 0 ? 'เท่าทุน' : `${d > 0 ? 'กำไร' : 'ขาดทุน'} ${baht(Math.abs(d))} บาท`; };
 const bookWaiting = t => (t.pendingDraws ? `รอผล ${t.pendingDraws} งวด เงิน ${baht(t.pendingPaid)} บาท ยังไม่นับ` : '');
 function bookBars(t, top) {
-  const w = x => Math.max(8, 7 + 186 * x / Math.max(top, 1));
   const bar = (cls, k, v, seed) => `<div class="pbar ${cls}"><span class="k">${k}</span><svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true">`
-    + (v ? `<path d="${pencilPath(7, 11, w(v), seed)}"/>` : '') + `</svg><span class="v num">${baht(v)}</span></div>`;
+    + barPath(v, top, seed) + `</svg><span class="v num">${baht(v)}</span></div>`;
   return bar('pay', 'จ่ายไป', t.settledPaid, 3) + bar('got', 'ได้คืน', t.won, 4);
 }
 function bookLine(r) {
@@ -2938,6 +2949,7 @@ function pageBook(arg) {
 async function boot() {
   document.documentElement.classList.add('js'); // style.css hides [data-anim] only under html.js
   watchReduce();
+  document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone Safari shows :active only with a touch listener
   const retry = $('#loadRetry'); if (retry) retry.addEventListener('click', e => { e.preventDefault(); location.reload(); });
   const miss = [];
   try {
@@ -3203,8 +3215,16 @@ boot();
   let ready = null; // the picture made for the view on screen: { key, name, file, blob, retry, promise }
   const keyOf = (v, size) => [kindOf(v), size, v.num, v.n, v.verdict, v.head, v.lose, v.sub, v.money, v.last2].join('|') + (v.dots ? v.dots.map(Number).join('') : '') + (v.rows ? v.rows.map(r => r.k + r.v).join(',') : '');
   const nameOf = (v, size) => `longtun-huay-${kindOf(v) === 'check' ? v.num : kindOf(v)}${size === 'feed' ? '-feed' : ''}.png`;
+  // Inside the Claude app the page's frame refuses <a download>; there the file goes through the app's downloads
+  // capability. Asked for when the first picture is made, so it has answered by the time of a tap. null elsewhere.
+  let saver = null, asked = false;
+  function askSaver() {
+    if (asked || !(window.claude && window.claude.use)) return;
+    asked = true;
+    window.claude.use('downloads').then(d => { saver = d; }, () => {});
+  }
   function prepare(view, size = 'story') {
-    check(view); heightOf(size);
+    check(view); heightOf(size); askSaver();
     const key = keyOf(view, size);
     if (ready && ready.key === key) return ready.promise;
     const e = ready = { key, name: nameOf(view, size), file: null, blob: null, retry: false };
@@ -3219,12 +3239,18 @@ boot();
   }
   const isReady = (view, size = 'story') => !!(ready && ready.file && (!view || ready.key === keyOf(view, size)));
   // The phone's share sheet when it takes files, else a download of longtun-huay-<name>.png.
-  // Resolves 'shared', 'cancelled', 'downloaded', 'retry' (the sheet refused once: tap again, and the next tap downloads), or 'again' (refused after a slow wait: the next tap tries the sheet again).
+  // Inside the Claude app it resolves 'saved', 'cancelled' (the viewer said no) or 'nosave' (the app cannot save).
+  // Elsewhere: 'shared', 'cancelled', 'downloaded', 'retry' (the sheet refused once: tap again, and the next tap downloads), or 'again' (refused after a slow wait: the next tap tries the sheet again).
   async function share(view, size = 'story') {
     check(view);
     const wasReady = isReady(view, size), p = prepare(view, size);
     let e = ready;
     if (!wasReady) e = await p; // not ready yet (a very quick tap): wait for it, the old slow way
+    if (saver) {
+      saved = { blob: e.blob, name: e.name };
+      try { await saver.save({ filename: e.name, data: e.blob }); return 'saved'; }
+      catch (err) { return err && err.code === 'declined' ? 'cancelled' : 'nosave'; }
+    }
     if (!e.retry && e.file && navigator.share && navigator.canShare && navigator.canShare({ files: [e.file] })) {
       try { await navigator.share({ files: [e.file], title: 'ลงทุนหวย', text: view.question }); return 'shared'; }
       catch (err) {
