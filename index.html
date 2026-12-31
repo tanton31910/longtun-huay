@@ -103,6 +103,9 @@ svg.ring path, h1.find .mark svg path { fill: none; stroke: var(--red); stroke-w
   font-family: var(--disp), var(--thai); font-weight: 600; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--ink);
 }
 .chip.on { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+/* home only: light chips, so the main button is the one solid blue bar on the screen */
+[data-page=home] .chip { border-color: var(--line); }
+[data-page=home] .chip.on { background: var(--sheet); border: 2px solid var(--cobalt); color: var(--cobalt); }
 
 /* ---------- 100 dots for 100 buyers, on bare paper ---------- */
 .dots { display: grid; grid-template-columns: repeat(10, var(--dot)); gap: var(--dot-gap); justify-content: center; margin: 8px auto 8px; cursor: pointer; }
@@ -581,10 +584,10 @@ a.btn.tobook { margin-top: 8px; background: var(--sheet); color: var(--ink); }
 <main>
 <!-- Temporary headings: Tasks 9-12 write each page. -->
 <section data-page="home">
-  <h1 class="find">ซื้อแบบนี้ราว 10 ปี <span class="nowrap">100 คน</span><br>ขาดทุน <span class="mark" data-anim><b class="num" data-count>93</b> คน<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20 C6 6 40 2 60 4 C88 6 98 14 92 26 C86 38 30 40 12 32 C2 27 4 14 20 8"/></svg></span></h1>
+  <h1 class="find">ซื้อแบบนี้ราว 10 ปี <span class="nowrap">100 คน</span><br>ขาดทุน <span class="mark"><b class="num" data-count>93</b> คน<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20 C6 6 40 2 60 4 C88 6 98 14 92 26 C86 38 30 40 12 32 C2 27 4 14 20 8"/></svg></span></h1>
   <p class="cap sim">จำลอง 100,000 คน ซื้อเลขสุ่มเดือนละ <b class="num tk">2</b> ใบ <span class="nowrap">ผลจริง 240 งวด</span></p>
   <div class="chips" role="group" aria-label="ซื้อเดือนละกี่บาท"></div>
-  <div class="dots" role="img" aria-label="100 คนที่ซื้อแบบนี้ จุดสีน้ำเงินคือคนที่ไม่ขาดทุน จุดสีเทาคือคนที่ขาดทุน แตะเพื่อสลับตำแหน่ง"></div>
+  <div class="dots" data-anim role="img" aria-label="100 คนที่ซื้อแบบนี้ จุดสีน้ำเงินคือคนที่ไม่ขาดทุน จุดสีเทาคือคนที่ขาดทุน แตะเพื่อสลับตำแหน่ง"></div>
   <p class="cap">1 จุดคือ 1 คน สีน้ำเงินคือคนที่ไม่ขาดทุน <span class="nowrap"><b class="num wins">7</b> คน</span></p>
   <a class="btn pri" href="#check">ส่องเลขที่คุณจะซื้อ</a>
   <p class="bubble home"><span class="who">นักสถิติบอกว่า</span><span class="nowrap">จ่ายไป <b class="num" data-count>19,200</b> บาท</span> ครึ่งหนึ่งของคนที่ซื้อได้คืน<span class="nowrap">ไม่เกิน <b class="num" data-count>7,960</b> บาท</span></p>
@@ -1219,19 +1222,21 @@ function pageHome() {
     box.innerHTML = Array.from({ length: 100 }, (_, i) => `<i class="${win.has(i) ? 'win' : 'lose'}"></i>`).join('');
     scan(box, 'i', { step: 6 });
   };
-  const play = () => {
+  // still: the first showing. The numbers and the red ring stand finished; only the 100 dots move.
+  const play = still => {
     const v = row(k);
     if (v) {
-      lose = v.lose; countTo(loseEl, v.lose); countTo(paidEl, v.paid); countTo(backEl, v.back);
+      const put = still ? (el, x) => { el.textContent = el.dataset.final = baht(x); } : countTo;
+      lose = v.lose; put(loseEl, v.lose); put(paidEl, v.paid); put(backEl, v.back);
       $('.tk', sec).textContent = 2 * k; $('.wins', sec).textContent = 100 - v.lose;
     }
-    mark.classList.add('in'); drawPath(ring); dots();
+    mark.classList.add('in'); if (!still) drawPath(ring); dots();
     if (ahead) ahead(); // the share picture follows the numbers and dots now on screen
   };
   renderChips($('.chips', sec), k, row(k) ? x => { k = x; play(); } : null); // no stats: chips off, build numbers stay
   box.addEventListener('click', () => { dots(); if (ahead) ahead(); });
-  onEnter(h, play);
-  replayOnTap(h, play);
+  onEnter(h, () => play(true));
+  replayOnTap(h, () => play());
   const bar = $('.sharebar', sec);
   bar.innerHTML = '<button type="button" class="btn share">แชร์เป็นรูป</button>' + SHARE_EXTRA;
   ahead = bindShareBox(bar, $('.btn.share', bar), () => $$('.dots i', sec).length !== 100 ? null : ({
